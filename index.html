@@ -325,6 +325,13 @@
       border: 1px solid rgba(245, 158, 11, 0.5);
     }
 
+    .rank-elected {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.65);
+    }
+
     .no-badge {
       display: inline-flex;
       align-items: center;
@@ -2260,7 +2267,7 @@
         const isLeading = c.rank <= seats && c.votes > 0
         return `
           <tr class="${isLeading ? 'elected-row' : ''}">
-            <td class="col-rank"><span class="rank-pill ${c.rank === 1 ? 'rank-1' : ''}">${c.rank}</span></td>
+            <td class="col-rank"><span class="rank-pill ${isLeading ? 'rank-elected' : ''}">${c.rank}</span></td>
             <td class="col-no"><span class="no-badge">${c.no}</span></td>
             <td class="col-party">${renderPartyEmblem(c.party)}</td>
             <td class="col-name"><strong>${escapeHtml(c.name)}</strong></td>
