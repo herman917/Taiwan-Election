@@ -1403,6 +1403,8 @@
 
       els.backBtn.classList.toggle('hidden', !state.category)
       els.homeBtn.classList.toggle('hidden', !state.category)
+      const bar = els.breadcrumbs.closest('.breadcrumb-bar')
+      if (bar) bar.classList.toggle('hidden', !state.category)
     }
 
     function goBack() {
