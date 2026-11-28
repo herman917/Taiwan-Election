@@ -333,13 +333,166 @@
       font-size: 0.85rem;
     }
 
-    .party-tag {
-      display: inline-block;
-      padding: 2px 8px;
+    .party-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      vertical-align: middle;
+    }
+
+    .party-emblem svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .party-none {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 6px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
       background: #0f172a;
       border: 1px solid var(--border);
+    }
+
+    .ref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .ref-topic {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 8px 0 12px;
+      line-height: 1.55;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .ref-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .ref-box.agree {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .ref-box.disagree {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .ref-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .ref-votes {
+      font-size: 1.2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ref-rate {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--text-muted);
+    }
+
+    .ref-threshold {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px 10px 44px;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: auto auto 1fr auto;
+        grid-template-areas:
+          "rank no name party"
+          "votes votes rate rate";
+        gap: 8px 10px;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+      }
+
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      tbody td {
+        padding: 0;
+        border-bottom: none;
+      }
+
+      td.col-rank { grid-area: rank; }
+      td.col-no { grid-area: no; }
+      td.col-name { grid-area: name; font-size: 1.02rem; }
+      td.col-party { grid-area: party; text-align: right; }
+      td.col-votes {
+        grid-area: votes;
+        text-align: left;
+        font-size: 0.95rem;
+        color: var(--text);
+      }
+      td.col-votes::before {
+        content: '得票數：';
+        font-weight: 400;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+      td.col-rate {
+        grid-area: rate;
+        text-align: right;
+        font-size: 0.95rem;
+        color: var(--primary);
+      }
+
+      .ref-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .num {
@@ -460,6 +613,11 @@
         id: 'village',
         title: '高雄市里長',
         desc: '先選高雄市行政區，再選取具體里別（如：楠梓區 加昌里）'
+      },
+      {
+        id: 'referendum',
+        title: '全國性公民投票',
+        desc: '第22案公投議題與同意／不同意得票數查詢'
       }
     ]
 
@@ -491,10 +649,52 @@
           openedBoxes: 1420,
           totalBoxes: 1756,
           candidates: [
-            { no: 1, name: '陳志明', party: '民主進步黨', votes: 382410 },
-            { no: 2, name: '林威廷', party: '中國國民黨', votes: 418920 },
-            { no: 3, name: '黃敏華', party: '台灣民眾黨', votes: 215300 },
-            { no: 4, name: '張家豪', party: '無黨籍', votes: 14280 }
+            { no: 1, name: '郭璽', party: '台灣麻將最大黨', votes: 18420 },
+            { no: 2, name: '林志成', party: '無黨籍', votes: 9150 },
+            { no: 3, name: '沈伯洋', party: '民主進步黨', votes: 412800 },
+            { no: 4, name: '蕭文乾', party: '台灣SoR無法黨', votes: 4320 },
+            { no: 5, name: '蔣萬安', party: '中國國民黨', votes: 498650 },
+            { no: 6, name: '唐新民', party: '三勢團結促進聯盟', votes: 6180 }
+          ]
+        },
+        '新北市': {
+          seats: 1,
+          openedBoxes: 2150,
+          totalBoxes: 2663,
+          candidates: [
+            { no: 1, name: '蘇巧慧', party: '民主進步黨', votes: 642310 },
+            { no: 2, name: '蘇輝湟', party: '無黨籍', votes: 21450 },
+            { no: 3, name: '李四川', party: '中國國民黨', votes: 689420 }
+          ]
+        },
+        '桃園市': {
+          seats: 1,
+          openedBoxes: 1080,
+          totalBoxes: 1340,
+          candidates: [
+            { no: 1, name: '黃世杰', party: '民主進步黨', votes: 368420 },
+            { no: 2, name: '張善政', party: '中國國民黨', votes: 441290 }
+          ]
+        },
+        '臺中市': {
+          seats: 1,
+          openedBoxes: 1520,
+          totalBoxes: 1886,
+          candidates: [
+            { no: 1, name: '何欣純', party: '民主進步黨', votes: 486210 },
+            { no: 2, name: '洪麗華', party: '司法正義黨', votes: 16480 },
+            { no: 3, name: '江啟臣', party: '中國國民黨', votes: 542190 }
+          ]
+        },
+        '臺南市': {
+          seats: 1,
+          openedBoxes: 1210,
+          totalBoxes: 1510,
+          candidates: [
+            { no: 1, name: '蕭燐洪', party: '台灣SoR無法黨', votes: 7840 },
+            { no: 2, name: '謝龍介', party: '中國國民黨', votes: 342180 },
+            { no: 3, name: '陳亭妃', party: '民主進步黨', votes: 418920 },
+            { no: 4, name: '葉人文', party: '無黨籍', votes: 19430 }
           ]
         },
         '高雄市': {
@@ -502,9 +702,172 @@
           openedBoxes: 1680,
           totalBoxes: 2012,
           candidates: [
-            { no: 1, name: '許文傑', party: '中國國民黨', votes: 492150 },
-            { no: 2, name: '蘇淑惠', party: '民主進步黨', votes: 548730 },
-            { no: 3, name: '鄭宇翔', party: '無黨籍', votes: 28410 }
+            { no: 1, name: '張靜', party: '司法改革黨', votes: 12450 },
+            { no: 2, name: '王肇民', party: '無黨籍', votes: 9820 },
+            { no: 3, name: '柯志恩', party: '中國國民黨', votes: 492150 },
+            { no: 4, name: '洪方隆', party: '無黨籍', votes: 8140 },
+            { no: 5, name: '賴瑞隆', party: '民主進步黨', votes: 548730 }
+          ]
+        },
+        '基隆市': {
+          seats: 1,
+          openedBoxes: 230,
+          totalBoxes: 282,
+          candidates: [
+            { no: 1, name: '童子瑋', party: '民主進步黨', votes: 68420 },
+            { no: 2, name: '魏造文', party: '無黨籍', votes: 4210 },
+            { no: 3, name: '謝國樑', party: '中國國民黨', votes: 76150 }
+          ]
+        },
+        '新竹市': {
+          seats: 1,
+          openedBoxes: 285,
+          totalBoxes: 356,
+          candidates: [
+            { no: 1, name: '高虹安', party: '無黨籍', votes: 74210 },
+            { no: 2, name: '何志勇', party: '無黨籍', votes: 38420 },
+            { no: 3, name: '莊競程', party: '民主進步黨', votes: 62890 }
+          ]
+        },
+        '嘉義市': {
+          seats: 1,
+          openedBoxes: 158,
+          totalBoxes: 192,
+          candidates: [
+            { no: 1, name: '王義成', party: '無黨籍', votes: 3420 },
+            { no: 2, name: '陳愷璜', party: '無黨籍', votes: 4180 },
+            { no: 3, name: '張啓楷', party: '台灣民眾黨', votes: 48620 },
+            { no: 4, name: '王美惠', party: '民主進步黨', votes: 54910 },
+            { no: 5, name: '黃宏成台灣阿成世界偉人財神總統', party: '無黨籍', votes: 2150 }
+          ]
+        },
+        '新竹縣': {
+          seats: 1,
+          openedBoxes: 380,
+          totalBoxes: 472,
+          candidates: [
+            { no: 1, name: '鄭朝方', party: '民主進步黨', votes: 98420 },
+            { no: 2, name: '徐欣瑩', party: '中國國民黨', votes: 112640 },
+            { no: 3, name: '朱定瑀', party: '無黨籍', votes: 8910 }
+          ]
+        },
+        '苗栗縣': {
+          seats: 1,
+          openedBoxes: 390,
+          totalBoxes: 482,
+          candidates: [
+            { no: 1, name: '陳品安', party: '民主進步黨', votes: 84210 },
+            { no: 2, name: '鍾東錦', party: '中國國民黨', votes: 128450 }
+          ]
+        },
+        '彰化縣': {
+          seats: 1,
+          openedBoxes: 880,
+          totalBoxes: 1084,
+          candidates: [
+            { no: 1, name: '陳素月', party: '民主進步黨', votes: 214620 },
+            { no: 2, name: '魏平政', party: '中國國民黨', votes: 228910 },
+            { no: 3, name: '邱建富', party: '無黨籍', votes: 46820 },
+            { no: 4, name: '陳重嘉', party: '無黨籍', votes: 18430 }
+          ]
+        },
+        '南投縣': {
+          seats: 1,
+          openedBoxes: 410,
+          totalBoxes: 492,
+          candidates: [
+            { no: 1, name: '許淑華', party: '中國國民黨', votes: 124680 },
+            { no: 2, name: '温世政', party: '民主進步黨', votes: 96420 }
+          ]
+        },
+        '雲林縣': {
+          seats: 1,
+          openedBoxes: 510,
+          totalBoxes: 620,
+          candidates: [
+            { no: 1, name: '吳炳輝', party: '無黨籍', votes: 8420 },
+            { no: 2, name: '張嘉郡', party: '中國國民黨', votes: 152410 },
+            { no: 3, name: '劉建國', party: '民主進步黨', votes: 146890 },
+            { no: 4, name: '林佳瑜', party: '無黨籍', votes: 6150 }
+          ]
+        },
+        '嘉義縣': {
+          seats: 1,
+          openedBoxes: 430,
+          totalBoxes: 530,
+          candidates: [
+            { no: 1, name: '吳品叡', party: '無黨籍', votes: 88420 },
+            { no: 2, name: '蔡易餘', party: '民主進步黨', votes: 126540 }
+          ]
+        },
+        '屏東縣': {
+          seats: 1,
+          openedBoxes: 590,
+          totalBoxes: 712,
+          candidates: [
+            { no: 1, name: '蘇清泉', party: '中國國民黨', votes: 168420 },
+            { no: 2, name: '周春米', party: '民主進步黨', votes: 184910 }
+          ]
+        },
+        '宜蘭縣': {
+          seats: 1,
+          openedBoxes: 345,
+          totalBoxes: 422,
+          candidates: [
+            { no: 1, name: '林國漳', party: '民主進步黨', votes: 89420 },
+            { no: 2, name: '陳宏毅', party: '無黨籍', votes: 12450 },
+            { no: 3, name: '吳宗憲', party: '中國國民黨', votes: 94180 },
+            { no: 4, name: '劉燦輝', party: '無黨籍', votes: 4820 },
+            { no: 5, name: '楊鉯婷', party: '無黨籍', votes: 5910 }
+          ]
+        },
+        '花蓮縣': {
+          seats: 1,
+          openedBoxes: 265,
+          totalBoxes: 324,
+          candidates: [
+            { no: 1, name: '魏嘉賢', party: '無黨籍', votes: 38420 },
+            { no: 2, name: '張峻', party: '無黨籍', votes: 29150 },
+            { no: 3, name: '游淑貞', party: '中國國民黨', votes: 54620 },
+            { no: 4, name: '羅佩秦', party: '台灣工黨', votes: 4820 }
+          ]
+        },
+        '臺東縣': {
+          seats: 1,
+          openedBoxes: 195,
+          totalBoxes: 236,
+          candidates: [
+            { no: 1, name: '李吳穎智', party: '無黨籍', votes: 4210 },
+            { no: 2, name: '陳瑩', party: '民主進步黨', votes: 41280 },
+            { no: 3, name: '王志偉', party: '無黨籍', votes: 5840 },
+            { no: 4, name: '吳秀華', party: '中國國民黨', votes: 48620 }
+          ]
+        },
+        '澎湖縣': {
+          seats: 1,
+          openedBoxes: 98,
+          totalBoxes: 119,
+          candidates: [
+            { no: 1, name: '許智富', party: '無黨籍', votes: 3420 },
+            { no: 2, name: '周倪安', party: '台聯黨', votes: 2810 },
+            { no: 3, name: '葉竹林', party: '無黨籍', votes: 8940 },
+            { no: 4, name: '吳淑瑾', party: '民主進步黨', votes: 14620 },
+            { no: 5, name: '陳振中', party: '中國國民黨', votes: 15840 },
+            { no: 6, name: '陳盡川', party: '無黨籍', votes: 1920 }
+          ]
+        },
+        '金門縣': {
+          seats: 1,
+          openedBoxes: 78,
+          totalBoxes: 92,
+          candidates: [
+            { no: 1, name: '張國威', party: '無黨籍', votes: 2140 },
+            { no: 2, name: '李文良', party: '無黨籍', votes: 12450 },
+            { no: 3, name: '洪和成', party: '無黨籍', votes: 1820 },
+            { no: 4, name: '張火木', party: '無黨籍', votes: 1420 },
+            { no: 5, name: '陳玉珍', party: '中國國民黨', votes: 18640 },
+            { no: 6, name: '梁文韜', party: '無黨籍', votes: 2680 },
+            { no: 7, name: '黃世團', party: '無黨籍', votes: 1590 }
           ]
         },
         '連江縣': {
@@ -512,7 +875,8 @@
           openedBoxes: 9,
           totalBoxes: 10,
           candidates: [
-            { no: 1, name: '王忠良', party: '中國國民黨', votes: 4820 }
+            { no: 1, name: '王忠銘', party: '中國國民黨', votes: 3420 },
+            { no: 2, name: '曹爾元', party: '無黨籍', votes: 2890 }
           ]
         }
       }
@@ -668,7 +1032,20 @@
         })
       })
 
-      return { mayor, councilor, village }
+      const referendum = [
+        {
+          caseNo: 22,
+          title: '全國性公民投票 第22案（廢除非核家園公投）',
+          topic: '你是否支持政府使用「核電」振興經濟，以廢除「非核家園」的能源政策？',
+          openedBoxes: 14820,
+          totalBoxes: 17795,
+          threshold: 5000959,
+          agreeVotes: 4682410,
+          disagreeVotes: 3891520
+        }
+      ]
+
+      return { mayor, councilor, village, referendum }
     }
 
     const STORAGE_KEY = 'tw_election_2026_config'
@@ -844,6 +1221,15 @@
       Object.values(mockData.mayor).forEach(bumpArea)
       Object.values(mockData.councilor).forEach((cityObj) => Object.values(cityObj).forEach(bumpArea))
       Object.values(mockData.village).forEach((distObj) => Object.values(distObj).forEach(bumpArea))
+      if (Array.isArray(mockData.referendum)) {
+        mockData.referendum.forEach((r) => {
+          if (r.openedBoxes < r.totalBoxes) {
+            r.openedBoxes = Math.min(r.totalBoxes, r.openedBoxes + 15)
+            r.agreeVotes += Math.floor(Math.random() * 1800) + 400
+            r.disagreeVotes += Math.floor(Math.random() * 1600) + 350
+          }
+        })
+      }
     }
 
     function renderBreadcrumbs() {
@@ -954,6 +1340,72 @@
       })
     }
 
+    function renderPartyEmblem(party) {
+      const p = String(party || '').trim()
+      if (p.includes('中國國民黨') || p === '國民黨') {
+        return `<span class="party-emblem" title="${escapeHtml(p)}"><svg viewBox="0 0 32 32" aria-label="中國國民黨"><circle cx="16" cy="16" r="15" fill="#000095"/><circle cx="16" cy="16" r="6.5" fill="#ffffff"/><polygon points="16,3 17.8,9 14.2,9" fill="#ffffff"/><polygon points="16,29 17.8,23 14.2,23" fill="#ffffff"/><polygon points="3,16 9,14.2 9,17.8" fill="#ffffff"/><polygon points="29,16 23,14.2 23,17.8" fill="#ffffff"/><polygon points="6.8,6.8 11.8,9.8 9.8,11.8" fill="#ffffff"/><polygon points="25.2,25.2 20.2,22.2 22.2,20.2" fill="#ffffff"/><polygon points="25.2,6.8 22.2,11.8 20.2,9.8" fill="#ffffff"/><polygon points="6.8,25.2 9.8,20.2 11.8,22.2" fill="#ffffff"/></svg></span>`
+      }
+      if (p.includes('民主進步黨') || p === '民進黨') {
+        return `<span class="party-emblem" title="${escapeHtml(p)}"><svg viewBox="0 0 32 32" aria-label="民主進步黨"><circle cx="16" cy="16" r="15" fill="#1b9431"/><rect x="14" y="4" width="4" height="24" rx="1" fill="#ffffff"/><rect x="4" y="14" width="24" height="4" rx="1" fill="#ffffff"/><path d="M16 7c2.2 3.2 2.4 8 0 11.5-2.2 3-1.8 5.2 0 6.5 2-2.2 3.8-5.8 3.2-10-.5-3.4-1.6-6.2-3.2-8z" fill="#1b9431"/></svg></span>`
+      }
+      if (p.includes('台灣民眾黨') || p === '民眾黨') {
+        return `<span class="party-emblem" title="${escapeHtml(p)}"><svg viewBox="0 0 32 32" aria-label="台灣民眾黨"><circle cx="16" cy="16" r="15" fill="#28c8c8"/><text x="16" y="21.5" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff" font-family="sans-serif">眾</text></svg></span>`
+      }
+      if (p.includes('時代力量')) {
+        return `<span class="party-emblem" title="${escapeHtml(p)}"><svg viewBox="0 0 32 32" aria-label="時代力量"><circle cx="16" cy="16" r="15" fill="#f9be00"/><text x="16" y="21.5" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b" font-family="sans-serif">力</text></svg></span>`
+      }
+      if (p.includes('台灣基進')) {
+        return `<span class="party-emblem" title="${escapeHtml(p)}"><svg viewBox="0 0 32 32" aria-label="台灣基進"><circle cx="16" cy="16" r="15" fill="#a73f24"/><text x="16" y="21.5" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" font-family="sans-serif">基</text></svg></span>`
+      }
+      return `<span class="party-none" title="${escapeHtml(p || '無黨籍')}">無</span>`
+    }
+
+    function renderReferendumView(refList) {
+      const list = Array.isArray(refList) ? refList : []
+      if (list.length === 0) {
+        els.appMain.innerHTML = '<div class="ref-card">無公投資料</div>'
+        return
+      }
+      els.appMain.innerHTML = list.map((r) => {
+        const total = Number(r.agreeVotes || 0) + Number(r.disagreeVotes || 0)
+        const agreeRate = total > 0 ? ((r.agreeVotes / total) * 100).toFixed(2) : '0.00'
+        const disagreeRate = total > 0 ? ((r.disagreeVotes / total) * 100).toFixed(2) : '0.00'
+        const progressPct = r.totalBoxes > 0 ? ((r.openedBoxes / r.totalBoxes) * 100).toFixed(1) : '0.0'
+        const passed = r.agreeVotes > r.disagreeVotes && r.agreeVotes >= (r.threshold || 0)
+
+        return `
+          <div class="ref-card">
+            <div class="progress-header">
+              <strong style="font-size: 1.12rem;">${escapeHtml(r.title)}</strong>
+              <span style="font-size: 0.88rem; color: var(--text-muted);">
+                開票進度：<strong>${Number(r.openedBoxes).toLocaleString('en-US')} / ${Number(r.totalBoxes).toLocaleString('en-US')}</strong>（${progressPct}%）
+              </span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${Math.min(100, Number(progressPct))}%"></div>
+            </div>
+            <div class="ref-topic">${escapeHtml(r.topic)}</div>
+            <div class="ref-grid">
+              <div class="ref-box agree">
+                <div class="ref-label">同意（正面）</div>
+                <div class="ref-votes" style="color: var(--success);">${Number(r.agreeVotes).toLocaleString('en-US')} 票</div>
+                <div class="ref-rate">得票率：${agreeRate}%</div>
+              </div>
+              <div class="ref-box disagree">
+                <div class="ref-label">不同意（反面）</div>
+                <div class="ref-votes" style="color: var(--danger);">${Number(r.disagreeVotes).toLocaleString('en-US')} 票</div>
+                <div class="ref-rate">得票率：${disagreeRate}%</div>
+              </div>
+            </div>
+            <div class="ref-threshold">
+              <span>法定通過門檻：同意票大於不同意票，且達 ${Number(r.threshold || 0).toLocaleString('en-US')} 票</span>
+              <strong style="color: ${passed ? 'var(--success)' : 'var(--warning)'};">${passed ? '已達通過門檻' : '尚未達通過門檻'}</strong>
+            </div>
+          </div>
+        `
+      }).join('')
+    }
+
     function renderResultTable(areaTitle, areaData) {
       const { seats = 1, openedBoxes = 0, totalBoxes = 0, candidates = [] } = areaData
       const progressPct = totalBoxes > 0 ? ((openedBoxes / totalBoxes) * 100).toFixed(1) : '0.0'
@@ -980,12 +1432,12 @@
         const isLeading = c.rank <= seats && c.votes > 0
         return `
           <tr class="${isLeading ? 'elected-row' : ''}">
-            <td><span class="rank-pill ${c.rank === 1 ? 'rank-1' : ''}">${c.rank}</span></td>
-            <td><span class="no-badge">${c.no}</span></td>
-            <td><strong>${escapeHtml(c.name)}</strong></td>
-            <td><span class="party-tag">${escapeHtml(c.party)}</span></td>
-            <td class="num">${Number(c.votes).toLocaleString('en-US')}</td>
-            <td class="num">${c.rate}%</td>
+            <td class="col-rank"><span class="rank-pill ${c.rank === 1 ? 'rank-1' : ''}">${c.rank}</span></td>
+            <td class="col-no"><span class="no-badge">${c.no}</span></td>
+            <td class="col-name"><strong>${escapeHtml(c.name)}</strong></td>
+            <td class="col-party">${renderPartyEmblem(c.party)}</td>
+            <td class="col-votes num">${Number(c.votes).toLocaleString('en-US')}</td>
+            <td class="col-rate num">${c.rate}%</td>
           </tr>
         `
       }).join('')
@@ -1010,10 +1462,10 @@
           <table>
             <thead>
               <tr>
-                <th>目前排名</th>
+                <th>排名</th>
                 <th>號次</th>
                 <th>姓名</th>
-                <th>推薦政黨</th>
+                <th>黨徽</th>
                 <th style="text-align: right;">最新得票數</th>
                 <th style="text-align: right;">得票率</th>
               </tr>
@@ -1074,6 +1526,8 @@
           } else {
             renderResultTable(`高雄市${state.level1}${state.level2} 里長開票結果`, dataset[state.level1][state.level2])
           }
+        } else if (state.category === 'referendum') {
+          renderReferendumView(dataset)
         }
 
         els.lastUpdated.textContent = `最後更新：${new Date().toLocaleTimeString('zh-TW')}`
