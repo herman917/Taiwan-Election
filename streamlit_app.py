@@ -127,7 +127,8 @@ with st.sidebar:
   if st.session_state['mode'] == 'live':
     try:
       tree = get_cec_tree()
-      cities = list(tree.get('councilor', {}).keys())
+      six_top = ['臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市']
+      cities = sorted(tree.get('councilor', {}).keys(), key=lambda c: six_top.index(c) if c in six_top else 999)
       dists = list(tree.get('village', {}).keys())
       if cities:
         idx_c = cities.index(st.session_state['councilor_city']) if st.session_state['councilor_city'] in cities else 0

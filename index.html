@@ -2175,10 +2175,22 @@
       })
     }
 
+    const SIX_MUNICIPALITIES = ['臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市']
+
+    function sortCitiesSixTop(keys) {
+      const rank = new Map(SIX_MUNICIPALITIES.map((c, i) => [c, i]))
+      return [...keys].sort((a, b) => {
+        const ra = rank.has(a) ? rank.get(a) : 999
+        const rb = rank.has(b) ? rank.get(b) : 999
+        return ra - rb
+      })
+    }
+
     function renderSelectionGrid(title, keys, onSelect) {
       const cardsHtml = keys.map((k) => `
         <button class="select-card" data-key="${escapeHtml(k)}">
           <div class="title">${escapeHtml(k)}</div>
+          ${SIX_MUNICIPALITIES.includes(k) ? '<div class="sub">直轄市</div>' : ''}
         </button>
       `).join('')
 
@@ -2584,7 +2596,7 @@
 
         if (state.category === 'mayor') {
           if (!state.level1) {
-            renderSelectionGrid('第二層：請選擇縣市', Object.keys(dataset), (city) => {
+            renderSelectionGrid('第二層：請選擇縣市', sortCitiesSixTop(Object.keys(dataset)), (city) => {
               state.level1 = city
               render()
             })
@@ -2594,7 +2606,7 @@
           }
         } else if (state.category === 'councilor') {
           if (!state.level1) {
-            renderSelectionGrid('第二層（1/2）：請選擇縣市', Object.keys(dataset), (city) => {
+            renderSelectionGrid('第二層（1/2）：請選擇縣市', sortCitiesSixTop(Object.keys(dataset)), (city) => {
               state.level1 = city
               render()
             })
