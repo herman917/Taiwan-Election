@@ -2007,7 +2007,19 @@
         return normalized
       }
 
-      const url = state.urls[category]
+      const url = (state.urls[category] || '').trim()
+      if (isProxyActive() && !window.__STREAMLIT_ENV__ && (!url || url.startsWith('/api/cec2026/'))) {
+        if (!state.cecTree) {
+          const treeRes = await fetch('/api/cec2026/tree', { cache: 'no-store' })
+          if (!treeRes.ok) throw new Error(`無法取得中選會選區目錄（HTTP ${treeRes.status}）`)
+          state.cecTree = await treeRes.json()
+        }
+        if (state.cecTree[category]) {
+          showError('')
+          return state.cecTree[category]
+        }
+      }
+
       if (!url) {
         throw new Error(`尚未設定「${CATEGORIES.find((c) => c.id === category).title}」的 JSON 網址，請點擊右上角「資料源設定」填入。`)
       }
@@ -2555,6 +2567,16 @@
 
         const dataset = await getDataset(state.category)
 
+        const resolveAreaData = async (areaOrPath, cat, k1, k2 = '') => {
+          if (typeof areaOrPath === 'string') {
+            const q = new URLSearchParams({ category: cat, k1, k2 })
+            const res = await fetch(`/api/cec2026/area?${q.toString()}`, { cache: 'no-store' })
+            if (!res.ok) throw new Error(`無法取得中選會即時資料（HTTP ${res.status}）`)
+            return await res.json()
+          }
+          return areaOrPath
+        }
+
         if (state.category === 'mayor') {
           if (!state.level1) {
             renderSelectionGrid('第二層：請選擇縣市', Object.keys(dataset), (city) => {
@@ -2562,7 +2584,8 @@
               render()
             })
           } else {
-            renderResultTable(`${state.level1}長`, dataset[state.level1])
+            const areaData = await resolveAreaData(dataset[state.level1], 'mayor', state.level1)
+            renderResultTable(`${state.level1}長`, areaData)
           }
         } else if (state.category === 'councilor') {
           if (!state.level1) {
@@ -2576,7 +2599,8 @@
               render()
             })
           } else {
-            renderResultTable(`${state.level1}議員 ${state.level2}`, dataset[state.level1][state.level2])
+            const areaData = await resolveAreaData(dataset[state.level1][state.level2], 'councilor', state.level1, state.level2)
+            renderResultTable(`${state.level1}議員 ${state.level2}`, areaData)
           }
         } else if (state.category === 'village') {
           if (!state.level1) {
@@ -2590,7 +2614,8 @@
               render()
             })
           } else {
-            renderResultTable(`高雄市${state.level1}${state.level2} 里長`, dataset[state.level1][state.level2])
+            const areaData = await resolveAreaData(dataset[state.level1][state.level2], 'village', state.level1, state.level2)
+            renderResultTable(`高雄市${state.level1}${state.level2} 里長`, areaData)
           }
         } else if (state.category === 'referendum') {
           renderReferendumView(dataset)

@@ -7,6 +7,7 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from cec2026 import check_cec_2026_live, fetch_cec_area, get_cec_tree
 
 BASE_DIR = Path(__file__).resolve().parent
 HOST = '127.0.0.1'
@@ -144,6 +145,19 @@ def auto_check_cec(entry_url: str = '', current_urls: dict | None = None) -> dic
       }
     }
 
+  if check_cec_2026_live():
+    return {
+      'connected': True,
+      'source': 'cec2026',
+      'entryUrl': 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html',
+      'validUrls': ['/api/cec2026/tree'],
+      'suggestions': {
+        'mayor': '/api/cec2026/area?category=mayor',
+        'councilor': '/api/cec2026/area?category=councilor',
+        'village': '/api/cec2026/area?category=village'
+      }
+    }
+
   entries = [entry_url] if entry_url.startswith(('http://', 'https://')) else list(DEFAULT_CEC_ENTRIES)
   if 'https://www.cec.gov.tw/' in entries:
     for sub in _extract_cec_sublinks('https://www.cec.gov.tw/'):
@@ -244,6 +258,24 @@ class ElectionProxyHandler(BaseHTTPRequestHandler):
       }
       result = auto_check_cec(entry_url=entry, current_urls=current_urls)
       self._send_json(200, result)
+      return
+
+    if parsed.path == '/api/cec2026/tree':
+      try:
+        self._send_json(200, get_cec_tree())
+      except Exception as e:
+        self._send_json(502, {'error': f'取得中選會選區目錄失敗: {e}'})
+      return
+
+    if parsed.path == '/api/cec2026/area':
+      qs = urllib.parse.parse_qs(parsed.query)
+      category = (qs.get('category') or [''])[0].strip()
+      k1 = (qs.get('k1') or [''])[0].strip()
+      k2 = (qs.get('k2') or [''])[0].strip() or None
+      try:
+        self._send_json(200, fetch_cec_area(category, k1, k2))
+      except Exception as e:
+        self._send_json(502, {'error': f'取得中選會即時票數失敗: {e}'})
       return
 
     self.send_error(404, 'Not Found')
