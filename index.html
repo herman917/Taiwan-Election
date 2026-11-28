@@ -645,11 +645,11 @@
         <span id="modeBadge" class="badge badge-mock">模擬模式</span>
       </h1>
       <div class="toolbar">
-        <select id="autoRefreshSelect" title="自動更新頻率">
-          <option value="0">自動更新：關閉</option>
-          <option value="10">每 10 秒</option>
-          <option value="30" selected>每 30 秒</option>
-          <option value="60">每 60 秒</option>
+        <select id="autoRefreshSelect" title="自動更新頻率" style="padding: 6px 8px; max-width: 82px; font-size: 0.84rem;">
+          <option value="0">關閉</option>
+          <option value="10">每 10</option>
+          <option value="30" selected>每 30</option>
+          <option value="60">每 60</option>
         </select>
         <button id="refreshBtn" class="primary">立即更新</button>
         <button id="toggleConfigBtn">資料源設定</button>
@@ -706,6 +706,10 @@
       <span id="lastUpdated">最後更新：尚未更新</span>
       <span id="countdownText"></span>
     </div>
+
+    <footer style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--text-muted);">
+      <a href="https://herman917.github.io/herman-home/" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;">https://herman917.github.io/herman-home/</a> by herman hsiao
+    </footer>
   </div>
 
   <script>
@@ -713,7 +717,7 @@
       {
         id: 'mayor',
         title: '縣市長',
-        desc: '涵蓋全台 6 直轄市及 16 縣市首長開票結果'
+        desc: '全台 6 直轄市及 16 縣市首長'
       },
       {
         id: 'councilor',
@@ -1352,7 +1356,7 @@
     }
 
     function renderBreadcrumbs() {
-      const items = [{ label: '選擇選舉類別', onClick: () => goHome() }]
+      const items = [{ label: '選舉類別', onClick: () => goHome() }]
       if (state.category) {
         const catObj = CATEGORIES.find((c) => c.id === state.category)
         items.push({
@@ -1420,7 +1424,19 @@
     }
 
     function renderCategoryStep() {
-      const cardsHtml = CATEGORIES.map((c) => `
+      const partyCat = CATEGORIES.find((c) => c.id === 'partyStats')
+      const electionCats = CATEGORIES.filter((c) => c.id !== 'partyStats')
+
+      const partyCardHtml = partyCat ? `
+        <div style="margin-bottom: 18px;">
+          <button class="select-card" data-cat="${partyCat.id}" style="width: 100%; border-color: rgba(56, 189, 248, 0.45);">
+            <div class="title">${escapeHtml(partyCat.title)}</div>
+            <div class="sub">${escapeHtml(partyCat.desc)}</div>
+          </button>
+        </div>
+      ` : ''
+
+      const cardsHtml = electionCats.map((c) => `
         <button class="select-card" data-cat="${c.id}">
           <div class="title">${escapeHtml(c.title)}</div>
           <div class="sub">${escapeHtml(c.desc)}</div>
@@ -1428,7 +1444,8 @@
       `).join('')
 
       els.appMain.innerHTML = `
-        <div class="step-title">第一層：請選擇查詢選舉類別</div>
+        ${partyCardHtml}
+        <div class="step-title">選舉類別</div>
         <div class="category-grid">${cardsHtml}</div>
       `
 
@@ -1845,7 +1862,7 @@
               render()
             })
           } else {
-            renderResultTable(`${state.level1}長 開票結果`, dataset[state.level1])
+            renderResultTable(`${state.level1}長`, dataset[state.level1])
           }
         } else if (state.category === 'councilor') {
           if (!state.level1) {
@@ -1873,7 +1890,7 @@
               render()
             })
           } else {
-            renderResultTable(`高雄市${state.level1}${state.level2} 里長開票結果`, dataset[state.level1][state.level2])
+            renderResultTable(`高雄市${state.level1}${state.level2} 里長`, dataset[state.level1][state.level2])
           }
         } else if (state.category === 'referendum') {
           renderReferendumView(dataset)
