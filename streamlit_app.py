@@ -119,7 +119,7 @@ with st.sidebar:
   st.header('⚙️ 資料源設定（Streamlit 雲端代理）')
   mode_label = st.radio(
     '資料模式',
-    ['內建模擬資料', '中選會即時 JSON'],
+    ['內建模擬資料', '即時模式'],
     index=0 if st.session_state['mode'] == 'mock' else 1
   )
   st.session_state['mode'] = 'mock' if mode_label == '內建模擬資料' else 'live'

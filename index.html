@@ -688,7 +688,7 @@
       <div class="mode-switch">
         <strong>資料模式：</strong>
         <label><input type="radio" name="dataMode" value="mock" checked /> 內建模擬資料（含自動模擬開票跳動）</label>
-        <label><input type="radio" name="dataMode" value="live" /> 中選會即時 JSON 模式</label>
+        <label><input type="radio" name="dataMode" value="live" /> 即時模式</label>
       </div>
       <div class="field" style="margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 8px;">
         <label for="entryPageUrl">自動嗅探中選會 JSON 路徑（需透過 <code>python proxy.py</code> 開啟本頁）</label>
@@ -1940,7 +1940,7 @@
 
     function updateModeBadge() {
       if (state.mode === 'live') {
-        els.modeBadge.textContent = '中選會即時 JSON 模式'
+        els.modeBadge.textContent = '即時模式'
         els.modeBadge.className = 'badge badge-live'
       } else {
         els.modeBadge.textContent = '模擬模式'
