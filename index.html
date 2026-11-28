@@ -452,9 +452,9 @@
 
       tbody tr {
         display: grid;
-        grid-template-columns: auto auto 1fr auto;
+        grid-template-columns: auto auto auto 1fr;
         grid-template-areas:
-          "rank no name party"
+          "rank no party name"
           "votes votes rate rate";
         gap: 8px 10px;
         padding: 12px;
@@ -479,14 +479,14 @@
         grid-area: no;
       }
 
+      td.col-party {
+        grid-area: party;
+        text-align: left;
+      }
+
       td.col-name {
         grid-area: name;
         font-size: 1.02rem;
-      }
-
-      td.col-party {
-        grid-area: party;
-        text-align: right;
       }
 
       td.col-votes {
@@ -1048,47 +1048,193 @@
       const councilor = {}
       const customCouncilors = {
         '高雄市': {
-          '第04選區（楠梓區、左營區）': {
-            seats: 9,
-            openedBoxes: 245,
-            totalBoxes: 298,
+          '第01選區（旗山、美濃、六龜、甲仙、杉林、內門、茂林、桃源、那瑪夏）': {
+            seats: 3, openedBoxes: 145, totalBoxes: 178,
             candidates: [
-              { no: 1, name: '李柏毅', party: '民主進步黨', votes: 14820 },
-              { no: 2, name: '白喬茵', party: '中國國民黨', votes: 18450 },
-              { no: 3, name: '陳善慧', party: '無黨籍', votes: 13290 },
-              { no: 4, name: '黃文志', party: '民主進步黨', votes: 11840 },
-              { no: 5, name: '陳玫娟', party: '中國國民黨', votes: 12610 },
-              { no: 6, name: '張豐藤', party: '無黨籍', votes: 6540 },
-              { no: 7, name: '莊貽量', party: '台灣民眾黨', votes: 7920 },
-              { no: 8, name: '李眉蓁', party: '中國國民黨', votes: 15980 },
-              { no: 9, name: '李雅芬', party: '中國國民黨', votes: 13410 },
-              { no: 10, name: '林子盟', party: '時代力量', votes: 5430 },
-              { no: 11, name: '劉宥彤', party: '台灣基進', votes: 4980 }
+              { no: 1, name: '李振豪', party: '中國國民黨', votes: 14210 },
+              { no: 2, name: '林義迪', party: '中國國民黨', votes: 15840 },
+              { no: 3, name: '林慧欣', party: '民主進步黨', votes: 16420 },
+              { no: 4, name: '鍾炳光', party: '無黨籍', votes: 5420 },
+              { no: 5, name: '林富寶', party: '民主進步黨', votes: 15190 }
+            ]
+          },
+          '第02選區（茄萣、湖內、路竹、阿蓮、田寮）': {
+            seats: 3, openedBoxes: 112, totalBoxes: 138,
+            candidates: [
+              { no: 1, name: '李柏融', party: '無黨籍', votes: 8420 },
+              { no: 2, name: '李亞築', party: '中國國民黨', votes: 21450 },
+              { no: 3, name: '黃明太', party: '民主進步黨', votes: 19840 },
+              { no: 4, name: '陳琳潔', party: '無黨籍', votes: 14620 },
+              { no: 5, name: '鄭東元', party: '無黨籍', votes: 12180 }
+            ]
+          },
+          '第03選區（岡山、橋頭、燕巢、梓官、彌陀、永安）': {
+            seats: 5, openedBoxes: 176, totalBoxes: 214,
+            candidates: [
+              { no: 1, name: '方信淵', party: '中國國民黨', votes: 18420 },
+              { no: 2, name: '張騏晟', party: '無黨籍', votes: 7920 },
+              { no: 3, name: '宋立彬', party: '中國國民黨', votes: 19650 },
+              { no: 4, name: '蔣黃女', party: '無黨籍', votes: 6140 },
+              { no: 5, name: '黃秋媖', party: '民主進步黨', votes: 20410 },
+              { no: 6, name: '林志誠', party: '民主進步黨', votes: 17890 },
+              { no: 7, name: '黃韻涵', party: '中國國民黨', votes: 16920 },
+              { no: 8, name: '蔡秉璁', party: '無黨籍', votes: 8450 }
+            ]
+          },
+          '第04選區（楠梓區、左營區）': {
+            seats: 9, openedBoxes: 245, totalBoxes: 298,
+            candidates: [
+              { no: 1, name: '黃文志', party: '民主進步黨', votes: 14820 },
+              { no: 2, name: '李雅芬', party: '中國國民黨', votes: 15980 },
+              { no: 3, name: '白喬茵', party: '中國國民黨', votes: 19450 },
+              { no: 4, name: '柳淑芳', party: '無黨籍', votes: 3120 },
+              { no: 5, name: '李眉蓁', party: '中國國民黨', votes: 16840 },
+              { no: 6, name: '李雅慧', party: '民主進步黨', votes: 13920 },
+              { no: 7, name: '陳玫娟', party: '中國國民黨', votes: 13610 },
+              { no: 8, name: '張以理', party: '民主進步黨', votes: 12840 },
+              { no: 9, name: '陳冠宇', party: '無黨籍', votes: 5430 },
+              { no: 10, name: '陳麗珍', party: '中國國民黨', votes: 14210 },
+              { no: 11, name: '薛兆基', party: '無黨籍', votes: 6540 },
+              { no: 12, name: '尹立', party: '無黨籍', votes: 11890 }
+            ]
+          },
+          '第05選區（仁武、大社、鳥松、大樹）': {
+            seats: 5, openedBoxes: 154, totalBoxes: 188,
+            candidates: [
+              { no: 1, name: '黃飛鳳', party: '民主進步黨', votes: 16420 },
+              { no: 2, name: '陳惠君', party: '台灣民眾黨', votes: 9840 },
+              { no: 3, name: '張勝富', party: '民主進步黨', votes: 18920 },
+              { no: 4, name: '江瑞鴻', party: '民主進步黨', votes: 17450 },
+              { no: 5, name: '邱俊憲', party: '民主進步黨', votes: 19210 },
+              { no: 6, name: '陳若翠', party: '無黨籍', votes: 11420 },
+              { no: 7, name: '吳利成', party: '中國國民黨', votes: 18150 }
+            ]
+          },
+          '第06選區（鼓山、鹽埕、旗津）': {
+            seats: 4, openedBoxes: 128, totalBoxes: 156,
+            candidates: [
+              { no: 1, name: '簡煥宗', party: '民主進步黨', votes: 19420 },
+              { no: 2, name: '李喬如', party: '民主進步黨', votes: 17850 },
+              { no: 3, name: '蔡金晏', party: '中國國民黨', votes: 21450 },
+              { no: 4, name: '陳美雅', party: '中國國民黨', votes: 22180 }
             ]
           },
           '第07選區（三民區）': {
-            seats: 7,
-            openedBoxes: 198,
-            totalBoxes: 244,
+            seats: 7, openedBoxes: 198, totalBoxes: 244,
             candidates: [
-              { no: 1, name: '康裕成', party: '民主進步黨', votes: 15620 },
-              { no: 2, name: '黃柏霖', party: '中國國民黨', votes: 19240 },
-              { no: 3, name: '鄭孟洳', party: '民主進步黨', votes: 13180 },
-              { no: 4, name: '曾俊傑', party: '無黨籍', votes: 12890 },
-              { no: 5, name: '張博洋', party: '台灣基進', votes: 11920 }
+              { no: 1, name: '何權峰', party: '民主進步黨', votes: 15840 },
+              { no: 2, name: '童燕珍', party: '中國國民黨', votes: 14620 },
+              { no: 3, name: '林彥', party: '無黨籍', votes: 5420 },
+              { no: 4, name: '黃香菽', party: '中國國民黨', votes: 16920 },
+              { no: 5, name: '曾俊傑', party: '無黨籍', votes: 14890 },
+              { no: 6, name: '張博洋', party: '台灣基進', votes: 13920 },
+              { no: 7, name: '林于凱', party: '無黨籍', votes: 11450 },
+              { no: 8, name: '康裕成', party: '民主進步黨', votes: 17620 },
+              { no: 9, name: '鄭孟洳', party: '民主進步黨', votes: 15180 },
+              { no: 10, name: '黃柏霖', party: '中國國民黨', votes: 21240 },
+              { no: 11, name: '余聖明', party: '無黨籍', votes: 4210 },
+              { no: 12, name: '黃淑美', party: '無黨籍', votes: 6840 }
+            ]
+          },
+          '第08選區（前金、新興、苓雅）': {
+            seats: 5, openedBoxes: 162, totalBoxes: 198,
+            candidates: [
+              { no: 1, name: '黃舜杰', party: '無黨籍', votes: 4820 },
+              { no: 2, name: '黃裕庭', party: '無黨籍', votes: 6910 },
+              { no: 3, name: '許采蓁', party: '中國國民黨', votes: 21450 },
+              { no: 4, name: '湯詠瑜', party: '民主進步黨', votes: 16840 },
+              { no: 5, name: '黃文益', party: '民主進步黨', votes: 18920 },
+              { no: 6, name: '黃鈺婷', party: '無黨籍', votes: 5420 },
+              { no: 7, name: '陳雅敏', party: '無黨籍', votes: 4180 },
+              { no: 8, name: '鄒約翰', party: '無黨籍', votes: 3290 },
+              { no: 9, name: '郭建盟', party: '民主進步黨', votes: 17650 }
+            ]
+          },
+          '第09選區（鳳山區）': {
+            seats: 8, openedBoxes: 218, totalBoxes: 266,
+            candidates: [
+              { no: 1, name: '林智鴻', party: '民主進步黨', votes: 19420 },
+              { no: 2, name: '張漢忠', party: '民主進步黨', votes: 16840 },
+              { no: 3, name: '鄭安', party: '無黨籍', votes: 6420 },
+              { no: 4, name: '蘇致榮', party: '民主進步黨', votes: 15920 },
+              { no: 5, name: '陳慧文', party: '民主進步黨', votes: 17150 },
+              { no: 6, name: '劉德林', party: '中國國民黨', votes: 18450 },
+              { no: 7, name: '李雅靜', party: '中國國民黨', votes: 20180 },
+              { no: 8, name: '徐尚賢', party: '無黨籍', votes: 8940 },
+              { no: 9, name: '鍾易仲', party: '中國國民黨', votes: 21450 },
+              { no: 10, name: '鄧巧佩', party: '無黨籍', votes: 7820 }
+            ]
+          },
+          '第10選區（前鎮、小港）': {
+            seats: 8, openedBoxes: 210, totalBoxes: 256,
+            candidates: [
+              { no: 1, name: '李政憲', party: '無黨籍', votes: 6420 },
+              { no: 2, name: '湯茹婷', party: '無黨籍', votes: 5840 },
+              { no: 3, name: '劉仙娥', party: '無黨籍', votes: 4210 },
+              { no: 4, name: '蔡武宏', party: '中國國民黨', votes: 17840 },
+              { no: 5, name: '張藝璉', party: '無黨籍', votes: 3920 },
+              { no: 6, name: '于仙玲', party: '無黨籍', votes: 4650 },
+              { no: 7, name: '鄭光峰', party: '民主進步黨', votes: 18920 },
+              { no: 8, name: '陳麗娜', party: '中國國民黨', votes: 20450 },
+              { no: 9, name: '李順進', party: '無黨籍', votes: 14620 },
+              { no: 10, name: '李紘毅', party: '無黨籍', votes: 7420 },
+              { no: 11, name: '吳銘賜', party: '無黨籍', votes: 13840 },
+              { no: 12, name: '吳昱鋒', party: '民主進步黨', votes: 15920 },
+              { no: 13, name: '黃敬雅', party: '無黨籍', votes: 11420 }
+            ]
+          },
+          '第11選區（大寮、林園）': {
+            seats: 4, openedBoxes: 108, totalBoxes: 132,
+            candidates: [
+              { no: 1, name: '洪村銘', party: '民主進步黨', votes: 17840 },
+              { no: 2, name: '黃天煌', party: '中國國民黨', votes: 18420 },
+              { no: 3, name: '邱于軒', party: '中國國民黨', votes: 19650 },
+              { no: 4, name: '王耀裕', party: '中國國民黨', votes: 16920 },
+              { no: 5, name: '李雨庭', party: '民主進步黨', votes: 17450 },
+              { no: 6, name: '張耀中', party: '無黨籍', votes: 8420 }
+            ]
+          },
+          '第12選區（平地原住民）': {
+            seats: 1, openedBoxes: 180, totalBoxes: 220,
+            candidates: [
+              { no: 1, name: '巫振興', party: '無黨籍', votes: 2140 },
+              { no: 2, name: '宋紹銘', party: '無黨籍', votes: 1890 },
+              { no: 3, name: '王義雄', party: '中國國民黨', votes: 3420 }
+            ]
+          },
+          '第13選區（山地原住民北區）': {
+            seats: 1, openedBoxes: 64, totalBoxes: 78,
+            candidates: [
+              { no: 1, name: '陳幸富', party: '無黨籍', votes: 1920 },
+              { no: 2, name: '葛姵瑩', party: '中國國民黨', votes: 2180 }
+            ]
+          },
+          '第14選區（山地原住民中區）': {
+            seats: 1, openedBoxes: 72, totalBoxes: 88,
+            candidates: [
+              { no: 1, name: '洪英雄', party: '無黨籍', votes: 1420 },
+              { no: 2, name: '林錫閔', party: '無黨籍', votes: 1680 },
+              { no: 3, name: '高忠德', party: '民主進步黨', votes: 2340 }
+            ]
+          },
+          '第15選區（山地原住民南區）': {
+            seats: 1, openedBoxes: 58, totalBoxes: 70,
+            candidates: [
+              { no: 1, name: '金禾雅', party: '無黨籍', votes: 1840 },
+              { no: 2, name: '陳奕蓁', party: '中國國民黨', votes: 2150 }
             ]
           }
         },
         '臺北市': {
           '第01選區（北投區、士林區）': {
-            seats: 12,
-            openedBoxes: 310,
-            totalBoxes: 380,
+            seats: 12, openedBoxes: 310, totalBoxes: 380,
             candidates: [
               { no: 1, name: '汪志冰', party: '中國國民黨', votes: 17520 },
-              { no: 2, name: '陳慈慧', party: '民主進步黨', votes: 14920 },
-              { no: 3, name: '黃瀞瑩', party: '台灣民眾黨', votes: 21450 },
-              { no: 4, name: '林延鳳', party: '民主進步黨', votes: 15810 }
+              { no: 2, name: '林杏兒', party: '中國國民黨', votes: 16420 },
+              { no: 3, name: '陳怡潔', party: '無黨籍', votes: 12840 },
+              { no: 4, name: '陳慈慧', party: '民主進步黨', votes: 14920 },
+              { no: 5, name: '林世宗', party: '民主進步黨', votes: 15810 },
+              { no: 6, name: '謝閔弘', party: '時代力量', votes: 6840 }
             ]
           }
         }
@@ -1785,8 +1931,8 @@
           <tr class="${isLeading ? 'elected-row' : ''}">
             <td class="col-rank"><span class="rank-pill ${c.rank === 1 ? 'rank-1' : ''}">${c.rank}</span></td>
             <td class="col-no"><span class="no-badge">${c.no}</span></td>
-            <td class="col-name"><strong>${escapeHtml(c.name)}</strong></td>
             <td class="col-party">${renderPartyEmblem(c.party)}</td>
+            <td class="col-name"><strong>${escapeHtml(c.name)}</strong></td>
             <td class="col-votes num">${Number(c.votes).toLocaleString('en-US')}</td>
             <td class="col-rate num">${c.rate}%</td>
           </tr>
@@ -1815,8 +1961,8 @@
               <tr>
                 <th>排名</th>
                 <th>號次</th>
-                <th>姓名</th>
                 <th>黨徽</th>
+                <th>姓名</th>
                 <th style="text-align: right;">最新得票數</th>
                 <th style="text-align: right;">得票率</th>
               </tr>
