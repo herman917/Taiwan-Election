@@ -1,0 +1,33 @@
+name: CI & Streamlit Pre-deploy Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify Python files
+        run: python -m py_compile proxy.py streamlit_app.py
+      - name: Verify embedded JS in index.html
+        run: |
+          python -c "
+          import re, subprocess, tempfile
+          html = open('index.html', encoding='utf-8').read()
+          js = re.search(r'<script>(.*)</script>', html, re.S).group(1)
+          p = tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8')
+          p.write(js)
+          p.close()
+          subprocess.run(['node', '--check', p.name], check=True)
+          print('JS check passed')
+          "

@@ -1,0 +1,174 @@
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+HOST = '127.0.0.1'
+PORT = int(os.environ.get('PORT', '8765'))
+
+HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'Accept': 'application/json, text/html, application/javascript, */*'
+}
+
+
+def fetch_url(url: str, timeout: int = 8) -> tuple[int, str, bytes]:
+  req = urllib.request.Request(url, headers=HEADERS)
+  with urllib.request.urlopen(req, timeout=timeout) as resp:
+    content_type = resp.headers.get('Content-Type', 'application/octet-stream')
+    return resp.status, content_type, resp.read()
+
+
+def is_valid_json_url(url: str) -> bool:
+  try:
+    status, _, body = fetch_url(url, timeout=4)
+    if status != 200:
+      return False
+    json.loads(body.decode('utf-8'))
+    return True
+  except Exception:
+    return False
+
+
+def classify_suggestions(urls: list[str]) -> dict[str, str]:
+  suggestions = {'mayor': '', 'councilor': '', 'village': ''}
+  for u in urls:
+    low = u.lower()
+    if not suggestions['mayor'] and any(k in low for k in ('mayor', 't1', 'c1', 'city')):
+      suggestions['mayor'] = u
+    elif not suggestions['councilor'] and any(k in low for k in ('councilor', 'council', 't2', 'c2')):
+      suggestions['councilor'] = u
+    elif not suggestions['village'] and any(k in low for k in ('village', 'chief', 't3', 'c3', 'kaohsiung')):
+      suggestions['village'] = u
+  return suggestions
+
+
+def discover_json_endpoints(entry_url: str) -> dict:
+  _, _, html_bytes = fetch_url(entry_url, timeout=10)
+  html = html_bytes.decode('utf-8', errors='replace')
+
+  # 1. 收集 HTML 與外部 JS 中的 .json 路徑
+  raw_json_refs = set(re.findall(r'''['"]([^'"\s<>]+\.json(?:\?[^'"\s<>]*)?)['"]''', html))
+  script_srcs = re.findall(r'''<script[^>]+src=['"]([^'"]+)['"]''', html, flags=re.IGNORECASE)
+
+  prioritized_scripts = sorted(
+    [urllib.parse.urljoin(entry_url, s) for s in script_srcs],
+    key=lambda s: (0 if any(k in s.lower() for k in ('app', 'main', 'index', 'chunk')) else 1)
+  )[:8]
+
+  scanned_scripts = []
+  for js_url in prioritized_scripts:
+    try:
+      _, _, js_bytes = fetch_url(js_url, timeout=6)
+      js_text = js_bytes.decode('utf-8', errors='replace')
+      scanned_scripts.append(js_url)
+      found_in_js = re.findall(r'''['"]([^'"\s<>]+\.json(?:\?[^'"\s<>]*)?)['"]''', js_text)
+      raw_json_refs.update(found_in_js)
+    except Exception:
+      continue
+
+  # 2. 加入常見中選會/選務靜態路徑作為備援探測
+  fallback_paths = [
+    'json/T1.json', 'json/T2.json', 'json/T3.json',
+    'data/T1.json', 'data/T2.json', 'data/T3.json',
+    'data/mayor.json', 'data/councilor.json', 'data/village.json'
+  ]
+  candidates = []
+  seen = set()
+  for ref in list(raw_json_refs) + fallback_paths:
+    if ref.startswith('data:') or '{' in ref or '${' in ref:
+      continue
+    abs_url = urllib.parse.urljoin(entry_url, ref)
+    if abs_url.startswith(('http://', 'https://')) and abs_url not in seen:
+      seen.add(abs_url)
+      candidates.append(abs_url)
+
+  valid_urls = [u for u in candidates[:30] if is_valid_json_url(u)]
+  return {
+    'entryUrl': entry_url,
+    'scannedScripts': len(scanned_scripts),
+    'validUrls': valid_urls,
+    'suggestions': classify_suggestions(valid_urls)
+  }
+
+
+class ElectionProxyHandler(BaseHTTPRequestHandler):
+  def _send_json(self, status: int, payload: dict) -> None:
+    data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+    self.send_response(status)
+    self.send_header('Content-Type', 'application/json; charset=utf-8')
+    self.send_header('Access-Control-Allow-Origin', '*')
+    self.send_header('Cache-Control', 'no-store')
+    self.send_header('Content-Length', str(len(data)))
+    self.end_headers()
+    self.wfile.write(data)
+
+  def do_GET(self) -> None:
+    parsed = urllib.parse.urlparse(self.path)
+
+    if parsed.path in ('/', '/index.html'):
+      html_file = BASE_DIR / 'index.html'
+      if not html_file.exists():
+        self.send_error(404, 'index.html not found')
+        return
+      content = html_file.read_bytes()
+      self.send_response(200)
+      self.send_header('Content-Type', 'text/html; charset=utf-8')
+      self.send_header('Content-Length', str(len(content)))
+      self.end_headers()
+      self.wfile.write(content)
+      return
+
+    if parsed.path == '/api/proxy':
+      qs = urllib.parse.parse_qs(parsed.query)
+      target = (qs.get('url') or [''])[0].strip()
+      if not target.startswith(('http://', 'https://')):
+        self._send_json(400, {'error': '無效的目標網址，僅支援 http/https'})
+        return
+      try:
+        status, content_type, body = fetch_url(target, timeout=10)
+        self.send_response(status)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+      except urllib.error.HTTPError as e:
+        self._send_json(e.code, {'error': f'目標伺服器回應 HTTP {e.code}'})
+      except Exception as e:
+        self._send_json(502, {'error': f'代理請求失敗: {e}'})
+      return
+
+    if parsed.path == '/api/discover':
+      qs = urllib.parse.parse_qs(parsed.query)
+      entry = (qs.get('entry') or [''])[0].strip()
+      if not entry.startswith(('http://', 'https://')):
+        self._send_json(400, {'error': '請輸入完整的中選會開票網頁網址（含 http:// 或 https://）'})
+        return
+      try:
+        result = discover_json_endpoints(entry)
+        self._send_json(200, result)
+      except Exception as e:
+        self._send_json(502, {'error': f'解析開票網頁失敗: {e}'})
+      return
+
+    self.send_error(404, 'Not Found')
+
+  def log_message(self, format: str, *args) -> None:
+    print(f'[Proxy] {self.address_string()} - {format % args}')
+
+
+if __name__ == '__main__':
+  server = ThreadingHTTPServer((HOST, PORT), ElectionProxyHandler)
+  print(f'2026 選舉開票查詢 Proxy 已啟動：http://{HOST}:{PORT}')
+  print('按 Ctrl+C 可停止伺服器')
+  try:
+    server.serve_forever()
+  except KeyboardInterrupt:
+    print('\n已停止伺服器')

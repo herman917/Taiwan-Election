@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 台灣九合一選舉即時開票查詢</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .badge-mock {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .badge-live {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      border-color: #475569;
+    }
+
+    button.primary {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #0369a1;
+    }
+
+    .config-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .config-panel.hidden {
+      display: none;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+    }
+
+    .mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .crumb {
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .crumb:hover {
+      text-decoration: underline;
+    }
+
+    .crumb.active {
+      color: var(--text);
+      font-weight: 600;
+      cursor: default;
+      text-decoration: none;
+    }
+
+    .step-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .select-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      text-align: left;
+    }
+
+    .select-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: #243247;
+    }
+
+    .select-card .title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .select-card .sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-dark), var(--success));
+      transition: width 0.3s ease;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.elected-row {
+      background: rgba(34, 197, 94, 0.06);
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: #0f172a;
+    }
+
+    .rank-1 {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+
+    .no-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #334155;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .party-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .status-line {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>
+        <span>2026 台灣九合一開票查詢</span>
+        <span id="modeBadge" class="badge badge-mock">模擬資料模式</span>
+      </h1>
+      <div class="toolbar">
+        <select id="autoRefreshSelect" title="自動更新頻率">
+          <option value="0">自動更新：關閉</option>
+          <option value="10">每 10 秒更新</option>
+          <option value="30" selected>每 30 秒更新</option>
+          <option value="60">每 60 秒更新</option>
+        </select>
+        <button id="refreshBtn" class="primary">立即更新票數</button>
+        <button id="toggleConfigBtn">資料源設定</button>
+      </div>
+    </header>
+
+    <section id="configPanel" class="config-panel hidden">
+      <div class="mode-switch">
+        <strong>資料模式：</strong>
+        <label><input type="radio" name="dataMode" value="mock" checked /> 內建模擬資料（含自動模擬開票跳動）</label>
+        <label><input type="radio" name="dataMode" value="live" /> 中選會即時 JSON 模式</label>
+      </div>
+      <div class="field" style="margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 8px;">
+        <label for="entryPageUrl">自動嗅探中選會 JSON 路徑（需透過 <code>python proxy.py</code> 開啟本頁）</label>
+        <div class="toolbar" style="margin-top: 6px;">
+          <input id="entryPageUrl" type="url" style="flex: 1; min-width: 240px;" placeholder="貼上中選會開票首頁網址，例如 https://vote2026.cec.gov.tw/" />
+          <button id="discoverBtn" class="primary" type="button">自動偵測 JSON 路徑</button>
+        </div>
+        <div id="discoverStatus" style="margin-top: 8px; font-size: 0.82rem; color: var(--text-muted);"></div>
+      </div>
+      <div class="config-grid">
+        <div class="field">
+          <label for="mayorUrl">直轄市長 / 縣市長 JSON 網址</label>
+          <input id="mayorUrl" type="url" placeholder="https://.../mayor.json" />
+        </div>
+        <div class="field">
+          <label for="councilorUrl">直轄市議員 / 縣市議員 JSON 網址</label>
+          <input id="councilorUrl" type="url" placeholder="https://.../councilor.json" />
+        </div>
+        <div class="field">
+          <label for="villageUrl">高雄市里長 JSON 網址</label>
+          <input id="villageUrl" type="url" placeholder="https://.../kaohsiung_village.json" />
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top: 12px;">
+        <button id="saveConfigBtn" class="primary">儲存並套用設定</button>
+        <button id="resetMockBtn">重置模擬開票進度</button>
+      </div>
+    </section>
+
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <div class="breadcrumb-bar">
+      <div id="breadcrumbs" class="breadcrumbs"></div>
+      <div class="toolbar">
+        <button id="backBtn" class="hidden">← 返回上一層</button>
+        <button id="homeBtn" class="hidden">回首頁重選類別</button>
+      </div>
+    </div>
+
+    <main id="appMain"></main>
+
+    <div class="status-line">
+      <span id="lastUpdated">最後更新：尚未更新</span>
+      <span id="countdownText"></span>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: 'mayor',
+        title: '直轄市長 / 縣市長',
+        desc: '涵蓋全台 6 直轄市及 16 縣市首長開票結果'
+      },
+      {
+        id: 'councilor',
+        title: '直轄市議員 / 縣市議員',
+        desc: '先選縣市，再選該縣市選舉區（如：高雄市第04選區-楠梓左營）'
+      },
+      {
+        id: 'village',
+        title: '高雄市里長',
+        desc: '先選高雄市行政區，再選取具體里別（如：楠梓區 加昌里）'
+      }
+    ]
+
+    const ALL_CITIES = [
+      '臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市',
+      '基隆市', '新竹市', '嘉義市', '新竹縣', '苗栗縣', '彰化縣',
+      '南投縣', '雲林縣', '嘉義縣', '屏東縣', '宜蘭縣', '花蓮縣',
+      '臺東縣', '澎湖縣', '金門縣', '連江縣'
+    ]
+
+    const KH_DISTRICTS = {
+      '楠梓區': ['加昌里', '翠屏里', '宏南里', '中和里', '藍田里', '惠民里'],
+      '左營區': ['新上里', '福山里', '菜公里', '崇實里', '尾北里'],
+      '三民區': ['鼎金里', '灣子里', '安生里', '正興里'],
+      '鼓山區': ['龍水里', '明誠里', '哨船頭里'],
+      '苓雅區': ['林德里', '福東里', '苓洲里'],
+      '前鎮區': ['瑞興里', '竹南里', '草衙里'],
+      '鳳山區': ['文華里', '忠孝里', '過埤里'],
+      '小港區': ['二苓里', '港正里', '桂林里'],
+      '仁武區': ['八卦里', '仁武里', '澄觀里'],
+      '岡山區': ['壽天里', '後紅里', '前峰里']
+    }
+
+    function createInitialMockData() {
+      const mayor = {}
+      const customMayors = {
+        '臺北市': {
+          seats: 1,
+          openedBoxes: 1420,
+          totalBoxes: 1756,
+          candidates: [
+            { no: 1, name: '陳志明', party: '民主進步黨', votes: 382410 },
+            { no: 2, name: '林威廷', party: '中國國民黨', votes: 418920 },
+            { no: 3, name: '黃敏華', party: '台灣民眾黨', votes: 215300 },
+            { no: 4, name: '張家豪', party: '無黨籍', votes: 14280 }
+          ]
+        },
+        '高雄市': {
+          seats: 1,
+          openedBoxes: 1680,
+          totalBoxes: 2012,
+          candidates: [
+            { no: 1, name: '許文傑', party: '中國國民黨', votes: 492150 },
+            { no: 2, name: '蘇淑惠', party: '民主進步黨', votes: 548730 },
+            { no: 3, name: '鄭宇翔', party: '無黨籍', votes: 28410 }
+          ]
+        },
+        '連江縣': {
+          seats: 1,
+          openedBoxes: 9,
+          totalBoxes: 10,
+          candidates: [
+            { no: 1, name: '王忠良', party: '中國國民黨', votes: 4820 }
+          ]
+        }
+      }
+
+      ALL_CITIES.forEach((city, idx) => {
+        if (customMayors[city]) {
+          mayor[city] = customMayors[city]
+        } else {
+          const totalBoxes = 180 + (idx * 37) % 600
+          const openedBoxes = Math.floor(totalBoxes * 0.78)
+          mayor[city] = {
+            seats: 1,
+            openedBoxes,
+            totalBoxes,
+            candidates: [
+              { no: 1, name: `${city.slice(0, 2)}一號候選人`, party: '民主進步黨', votes: 84200 + idx * 1230 },
+              { no: 2, name: `${city.slice(0, 2)}二號候選人`, party: '中國國民黨', votes: 89500 + idx * 980 },
+              { no: 3, name: `${city.slice(0, 2)}三號候選人`, party: '無黨籍', votes: 12450 + idx * 210 }
+            ]
+          }
+        }
+      })
+
+      const councilor = {}
+      const customCouncilors = {
+        '高雄市': {
+          '第04選區（楠梓區、左營區）': {
+            seats: 9,
+            openedBoxes: 245,
+            totalBoxes: 298,
+            candidates: [
+              { no: 1, name: '李柏毅', party: '民主進步黨', votes: 14820 },
+              { no: 2, name: '白喬茵', party: '中國國民黨', votes: 18450 },
+              { no: 3, name: '陳善慧', party: '無黨籍', votes: 13290 },
+              { no: 4, name: '黃文志', party: '民主進步黨', votes: 11840 },
+              { no: 5, name: '陳玫娟', party: '中國國民黨', votes: 12610 },
+              { no: 6, name: '張豐藤', party: '無黨籍', votes: 6540 },
+              { no: 7, name: '莊貽量', party: '台灣民眾黨', votes: 7920 },
+              { no: 8, name: '李眉蓁', party: '中國國民黨', votes: 15980 },
+              { no: 9, name: '李雅芬', party: '中國國民黨', votes: 13410 },
+              { no: 10, name: '林子盟', party: '時代力量', votes: 5430 },
+              { no: 11, name: '劉宥彤', party: '台灣基進', votes: 4980 }
+            ]
+          },
+          '第07選區（三民區）': {
+            seats: 7,
+            openedBoxes: 198,
+            totalBoxes: 244,
+            candidates: [
+              { no: 1, name: '康裕成', party: '民主進步黨', votes: 15620 },
+              { no: 2, name: '黃柏霖', party: '中國國民黨', votes: 19240 },
+              { no: 3, name: '鄭孟洳', party: '民主進步黨', votes: 13180 },
+              { no: 4, name: '曾俊傑', party: '無黨籍', votes: 12890 },
+              { no: 5, name: '張博洋', party: '台灣基進', votes: 11920 }
+            ]
+          }
+        },
+        '臺北市': {
+          '第01選區（北投區、士林區）': {
+            seats: 12,
+            openedBoxes: 310,
+            totalBoxes: 380,
+            candidates: [
+              { no: 1, name: '汪志冰', party: '中國國民黨', votes: 17520 },
+              { no: 2, name: '陳慈慧', party: '民主進步黨', votes: 14920 },
+              { no: 3, name: '黃瀞瑩', party: '台灣民眾黨', votes: 21450 },
+              { no: 4, name: '林延鳳', party: '民主進步黨', votes: 15810 }
+            ]
+          }
+        }
+      }
+
+      ALL_CITIES.forEach((city, idx) => {
+        if (customCouncilors[city]) {
+          councilor[city] = customCouncilors[city]
+        } else {
+          councilor[city] = {
+            '第01選區': {
+              seats: 5,
+              openedBoxes: 68,
+              totalBoxes: 85,
+              candidates: [
+                { no: 1, name: `${city.slice(0, 2)}議員甲`, party: '中國國民黨', votes: 6820 + idx * 90 },
+                { no: 2, name: `${city.slice(0, 2)}議員乙`, party: '民主進步黨', votes: 7150 + idx * 75 },
+                { no: 3, name: `${city.slice(0, 2)}議員丙`, party: '無黨籍', votes: 3910 + idx * 40 }
+              ]
+            },
+            '第02選區': {
+              seats: 4,
+              openedBoxes: 52,
+              totalBoxes: 70,
+              candidates: [
+                { no: 1, name: `${city.slice(0, 2)}議員丁`, party: '民主進步黨', votes: 5430 },
+                { no: 2, name: `${city.slice(0, 2)}議員戊`, party: '中國國民黨', votes: 5120 }
+              ]
+            }
+          }
+        }
+      })
+
+      const village = {}
+      const customVillages = {
+        '楠梓區': {
+          '加昌里': {
+            seats: 1,
+            openedBoxes: 4,
+            totalBoxes: 5,
+            candidates: [
+              { no: 1, name: '陳明德', party: '無黨籍', votes: 1420 },
+              { no: 2, name: '劉美玲', party: '中國國民黨', votes: 1580 },
+              { no: 3, name: '吳建宏', party: '民主進步黨', votes: 980 }
+            ]
+          },
+          '翠屏里': {
+            seats: 1,
+            openedBoxes: 6,
+            totalBoxes: 6,
+            candidates: [
+              { no: 1, name: '許志強', party: '無黨籍', votes: 2140 },
+              { no: 2, name: '林秀娟', party: '無黨籍', votes: 1895 }
+            ]
+          },
+          '宏南里': {
+            seats: 1,
+            openedBoxes: 2,
+            totalBoxes: 2,
+            candidates: [
+              { no: 1, name: '張國榮', party: '無黨籍（同額競選）', votes: 842 }
+            ]
+          }
+        }
+      }
+
+      Object.keys(KH_DISTRICTS).forEach((dist) => {
+        village[dist] = {}
+        KH_DISTRICTS[dist].forEach((li, lIdx) => {
+          if (customVillages[dist] && customVillages[dist][li]) {
+            village[dist][li] = customVillages[dist][li]
+          } else {
+            const totalBoxes = 2 + (lIdx % 4)
+            const openedBoxes = Math.max(1, totalBoxes - (lIdx % 2))
+            village[dist][li] = {
+              seats: 1,
+              openedBoxes,
+              totalBoxes,
+              candidates: [
+                { no: 1, name: `${li.slice(0, 2)}里長甲`, party: '無黨籍', votes: 780 + lIdx * 110 },
+                { no: 2, name: `${li.slice(0, 2)}里長乙`, party: '無黨籍', votes: 845 + lIdx * 95 },
+                { no: 3, name: `${li.slice(0, 2)}里長丙`, party: '民主進步黨', votes: 410 + lIdx * 30 }
+              ]
+            }
+          }
+        })
+      })
+
+      return { mayor, councilor, village }
+    }
+
+    const STORAGE_KEY = 'tw_election_2026_config'
+    let mockData = createInitialMockData()
+
+    const state = {
+      mode: 'mock',
+      urls: {
+        mayor: '',
+        councilor: '',
+        village: ''
+      },
+      liveCache: {
+        mayor: null,
+        councilor: null,
+        village: null
+      },
+      category: null,
+      level1: null,
+      level2: null,
+      autoRefreshSec: 30,
+      countdown: 30
+    }
+
+    const els = {
+      modeBadge: document.getElementById('modeBadge'),
+      autoRefreshSelect: document.getElementById('autoRefreshSelect'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      toggleConfigBtn: document.getElementById('toggleConfigBtn'),
+      configPanel: document.getElementById('configPanel'),
+      entryPageUrl: document.getElementById('entryPageUrl'),
+      discoverBtn: document.getElementById('discoverBtn'),
+      discoverStatus: document.getElementById('discoverStatus'),
+      mayorUrl: document.getElementById('mayorUrl'),
+      councilorUrl: document.getElementById('councilorUrl'),
+      villageUrl: document.getElementById('villageUrl'),
+      saveConfigBtn: document.getElementById('saveConfigBtn'),
+      resetMockBtn: document.getElementById('resetMockBtn'),
+      errorBanner: document.getElementById('errorBanner'),
+      breadcrumbs: document.getElementById('breadcrumbs'),
+      backBtn: document.getElementById('backBtn'),
+      homeBtn: document.getElementById('homeBtn'),
+      appMain: document.getElementById('appMain'),
+      lastUpdated: document.getElementById('lastUpdated'),
+      countdownText: document.getElementById('countdownText')
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    }
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
+        if (saved.mode === 'live' || saved.mode === 'mock') state.mode = saved.mode
+        if (saved.urls) state.urls = { ...state.urls, ...saved.urls }
+      } catch (_) {}
+      document.querySelector(`input[name="dataMode"][value="${state.mode}"]`).checked = true
+      els.mayorUrl.value = state.urls.mayor || ''
+      els.councilorUrl.value = state.urls.councilor || ''
+      els.villageUrl.value = state.urls.village || ''
+      updateModeBadge()
+    }
+
+    function updateModeBadge() {
+      if (state.mode === 'live') {
+        els.modeBadge.textContent = '中選會即時 JSON 模式'
+        els.modeBadge.className = 'badge badge-live'
+      } else {
+        els.modeBadge.textContent = '模擬資料模式'
+        els.modeBadge.className = 'badge badge-mock'
+      }
+    }
+
+    function showError(msg) {
+      if (!msg) {
+        els.errorBanner.classList.add('hidden')
+        els.errorBanner.textContent = ''
+      } else {
+        els.errorBanner.classList.remove('hidden')
+        els.errorBanner.textContent = msg
+      }
+    }
+
+    // 相容轉換器：將不同中選會/第三方 JSON 欄位轉成統一格式
+    function normalizeAreaRecord(raw) {
+      const openedBoxes = Number(raw.openedBoxes ?? raw.opened ?? raw.prof?.opened ?? 0)
+      const totalBoxes = Number(raw.totalBoxes ?? raw.total ?? raw.prof?.total ?? 0)
+      const seats = Number(raw.seats ?? raw.electCount ?? 1)
+      const rawCands = raw.candidates || raw.cands || []
+      const candidates = rawCands.map((c) => ({
+        no: Number(c.no ?? c.candNo ?? c.num ?? 0),
+        name: String(c.name ?? c.candName ?? ''),
+        party: String(c.party ?? c.partyName ?? '無黨籍'),
+        votes: Number(c.votes ?? c.tks ?? 0)
+      }))
+      return { seats, openedBoxes, totalBoxes, candidates }
+    }
+
+    function normalizeLiveDataset(json) {
+      if (!json || typeof json !== 'object') return {}
+      // 若根物件直接包含 mayor/councilor/village，則取出對應層
+      const root = json.data || json
+      const out = {}
+      Object.keys(root).forEach((k1) => {
+        const v1 = root[k1]
+        if (v1 && Array.isArray(v1.candidates || v1.cands)) {
+          out[k1] = normalizeAreaRecord(v1)
+        } else if (v1 && typeof v1 === 'object') {
+          out[k1] = {}
+          Object.keys(v1).forEach((k2) => {
+            out[k1][k2] = normalizeAreaRecord(v1[k2])
+          })
+        }
+      })
+      return out
+    }
+
+    async function getDataset(category) {
+      if (window.__STREAMLIT_MODE__) {
+        state.mode = window.__STREAMLIT_MODE__
+        updateModeBadge()
+      }
+
+      if (state.mode === 'mock') {
+        showError('')
+        return mockData[category]
+      }
+
+      if (window.__STREAMLIT_LIVE_DATA__ && window.__STREAMLIT_LIVE_DATA__[category]) {
+        const normalized = normalizeLiveDataset(window.__STREAMLIT_LIVE_DATA__[category])
+        state.liveCache[category] = normalized
+        showError('')
+        return normalized
+      }
+
+      const url = state.urls[category]
+      if (!url) {
+        throw new Error(`尚未設定「${CATEGORIES.find((c) => c.id === category).title}」的 JSON 網址，請點擊右上角「資料源設定」填入。`)
+      }
+
+      const sep = url.includes('?') ? '&' : '?'
+      const targetUrl = `${url}${sep}_t=${Date.now()}`
+      const fetchUrl = isProxyActive()
+        ? `/api/proxy?url=${encodeURIComponent(targetUrl)}`
+        : targetUrl
+
+      const res = await fetch(fetchUrl, { cache: 'no-store' })
+      if (!res.ok) {
+        throw new Error(`無法取得資料（HTTP ${res.status}），請確認網址是否正確。`)
+      }
+      const json = await res.json()
+      const normalized = normalizeLiveDataset(json)
+      state.liveCache[category] = normalized
+      showError('')
+      return normalized
+    }
+
+    function advanceMockVotes() {
+      const bumpArea = (area) => {
+        if (!area || !area.candidates) return
+        if (area.openedBoxes < area.totalBoxes) {
+          area.openedBoxes = Math.min(area.totalBoxes, area.openedBoxes + 1)
+          area.candidates.forEach((c) => {
+            c.votes += Math.floor(Math.random() * 180) + 20
+          })
+        }
+      }
+      Object.values(mockData.mayor).forEach(bumpArea)
+      Object.values(mockData.councilor).forEach((cityObj) => Object.values(cityObj).forEach(bumpArea))
+      Object.values(mockData.village).forEach((distObj) => Object.values(distObj).forEach(bumpArea))
+    }
+
+    function renderBreadcrumbs() {
+      const items = [{ label: '選擇選舉類別', onClick: () => goHome() }]
+      if (state.category) {
+        const catObj = CATEGORIES.find((c) => c.id === state.category)
+        items.push({
+          label: catObj.title,
+          onClick: () => {
+            state.level1 = null
+            state.level2 = null
+            render()
+          }
+        })
+      }
+      if (state.level1) {
+        items.push({
+          label: state.level1,
+          onClick: () => {
+            if (state.category !== 'mayor') {
+              state.level2 = null
+              render()
+            }
+          }
+        })
+      }
+      if (state.level2) {
+        items.push({ label: state.level2, onClick: null })
+      }
+
+      els.breadcrumbs.innerHTML = ''
+      items.forEach((item, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span')
+          sep.textContent = '›'
+          sep.style.color = 'var(--text-muted)'
+          els.breadcrumbs.appendChild(sep)
+        }
+        const span = document.createElement('span')
+        const isLast = idx === items.length - 1
+        span.className = `crumb ${isLast ? 'active' : ''}`
+        span.textContent = item.label
+        if (!isLast && item.onClick) {
+          span.addEventListener('click', item.onClick)
+        }
+        els.breadcrumbs.appendChild(span)
+      })
+
+      els.backBtn.classList.toggle('hidden', !state.category)
+      els.homeBtn.classList.toggle('hidden', !state.category)
+    }
+
+    function goBack() {
+      if (state.level2) {
+        state.level2 = null
+      } else if (state.level1) {
+        state.level1 = null
+      } else {
+        state.category = null
+      }
+      render()
+    }
+
+    function goHome() {
+      state.category = null
+      state.level1 = null
+      state.level2 = null
+      render()
+    }
+
+    function renderCategoryStep() {
+      const cardsHtml = CATEGORIES.map((c) => `
+        <button class="select-card" data-cat="${c.id}">
+          <div class="title">${escapeHtml(c.title)}</div>
+          <div class="sub">${escapeHtml(c.desc)}</div>
+        </button>
+      `).join('')
+
+      els.appMain.innerHTML = `
+        <div class="step-title">第一層：請選擇查詢選舉類別</div>
+        <div class="category-grid">${cardsHtml}</div>
+      `
+
+      els.appMain.querySelectorAll('[data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat
+          state.level1 = null
+          state.level2 = null
+          render()
+        })
+      })
+    }
+
+    function renderSelectionGrid(title, keys, onSelect) {
+      const cardsHtml = keys.map((k) => `
+        <button class="select-card" data-key="${escapeHtml(k)}">
+          <div class="title">${escapeHtml(k)}</div>
+        </button>
+      `).join('')
+
+      els.appMain.innerHTML = `
+        <div class="step-title">${escapeHtml(title)}</div>
+        <div class="card-grid">${cardsHtml}</div>
+      `
+
+      els.appMain.querySelectorAll('[data-key]').forEach((btn) => {
+        btn.addEventListener('click', () => onSelect(btn.dataset.key))
+      })
+    }
+
+    function renderResultTable(areaTitle, areaData) {
+      const { seats = 1, openedBoxes = 0, totalBoxes = 0, candidates = [] } = areaData
+      const progressPct = totalBoxes > 0 ? ((openedBoxes / totalBoxes) * 100).toFixed(1) : '0.0'
+      const totalVotes = candidates.reduce((sum, c) => sum + Number(c.votes || 0), 0)
+
+      // 依得票數由高至低排序，票數相同時依號次升冪
+      const sorted = [...candidates].sort((a, b) => {
+        if (b.votes !== a.votes) return b.votes - a.votes
+        return a.no - b.no
+      })
+
+      let currentRank = 0
+      let prevVotes = null
+      const ranked = sorted.map((c, idx) => {
+        if (prevVotes === null || c.votes < prevVotes) {
+          currentRank = idx + 1
+        }
+        prevVotes = c.votes
+        const rate = totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(2) : '0.00'
+        return { ...c, rank: currentRank, rate }
+      })
+
+      const rowsHtml = ranked.map((c) => {
+        const isLeading = c.rank <= seats && c.votes > 0
+        return `
+          <tr class="${isLeading ? 'elected-row' : ''}">
+            <td><span class="rank-pill ${c.rank === 1 ? 'rank-1' : ''}">${c.rank}</span></td>
+            <td><span class="no-badge">${c.no}</span></td>
+            <td><strong>${escapeHtml(c.name)}</strong></td>
+            <td><span class="party-tag">${escapeHtml(c.party)}</span></td>
+            <td class="num">${Number(c.votes).toLocaleString('en-US')}</td>
+            <td class="num">${c.rate}%</td>
+          </tr>
+        `
+      }).join('')
+
+      els.appMain.innerHTML = `
+        <div class="progress-box">
+          <div class="progress-header">
+            <div>
+              <strong style="font-size: 1.15rem;">${escapeHtml(areaTitle)}</strong>
+              <span style="color: var(--text-muted); font-size: 0.9rem; margin-left: 8px;">應選名額：${seats} 名</span>
+            </div>
+            <div>
+              開票進度：<strong>${openedBoxes.toLocaleString('en-US')} / ${totalBoxes.toLocaleString('en-US')}</strong> 投開票所（${progressPct}%）
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${Math.min(100, Number(progressPct))}%"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>目前排名</th>
+                <th>號次</th>
+                <th>姓名</th>
+                <th>推薦政黨</th>
+                <th style="text-align: right;">最新得票數</th>
+                <th style="text-align: right;">得票率</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml || '<tr><td colspan="6" style="text-align: center;">無候選人資料</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `
+    }
+
+    async function render() {
+      renderBreadcrumbs()
+      if (!state.category) {
+        renderCategoryStep()
+        els.lastUpdated.textContent = `最後更新：${new Date().toLocaleTimeString('zh-TW')}`
+        return
+      }
+
+      try {
+        const dataset = await getDataset(state.category)
+
+        if (state.category === 'mayor') {
+          if (!state.level1) {
+            renderSelectionGrid('第二層：請選擇縣市', Object.keys(dataset), (city) => {
+              state.level1 = city
+              render()
+            })
+          } else {
+            renderResultTable(`${state.level1}長 開票結果`, dataset[state.level1])
+          }
+        } else if (state.category === 'councilor') {
+          if (!state.level1) {
+            renderSelectionGrid('第二層（1/2）：請選擇縣市', Object.keys(dataset), (city) => {
+              state.level1 = city
+              render()
+            })
+          } else if (!state.level2) {
+            renderSelectionGrid(`第二層（2/2）：請選擇 ${state.level1} 選舉區`, Object.keys(dataset[state.level1] || {}), (dist) => {
+              state.level2 = dist
+              render()
+            })
+          } else {
+            renderResultTable(`${state.level1}議員 ${state.level2}`, dataset[state.level1][state.level2])
+          }
+        } else if (state.category === 'village') {
+          if (!state.level1) {
+            renderSelectionGrid('第二層（1/2）：請選擇高雄市行政區', Object.keys(dataset), (dist) => {
+              state.level1 = dist
+              render()
+            })
+          } else if (!state.level2) {
+            renderSelectionGrid(`第二層（2/2）：請選擇 ${state.level1} 里別`, Object.keys(dataset[state.level1] || {}), (li) => {
+              state.level2 = li
+              render()
+            })
+          } else {
+            renderResultTable(`高雄市${state.level1}${state.level2} 里長開票結果`, dataset[state.level1][state.level2])
+          }
+        }
+
+        els.lastUpdated.textContent = `最後更新：${new Date().toLocaleTimeString('zh-TW')}`
+      } catch (err) {
+        showError(err.message || '載入資料失敗')
+        els.appMain.innerHTML = ''
+      }
+    }
+
+    function manualRefresh() {
+      if (state.mode === 'mock') {
+        advanceMockVotes()
+      }
+      state.countdown = state.autoRefreshSec
+      render()
+    }
+
+    els.refreshBtn.addEventListener('click', manualRefresh)
+    els.backBtn.addEventListener('click', goBack)
+    els.homeBtn.addEventListener('click', goHome)
+
+    els.toggleConfigBtn.addEventListener('click', () => {
+      els.configPanel.classList.toggle('hidden')
+    })
+
+    els.saveConfigBtn.addEventListener('click', () => {
+      const selectedMode = document.querySelector('input[name="dataMode"]:checked').value
+      state.mode = selectedMode
+      state.urls = {
+        mayor: els.mayorUrl.value.trim(),
+        councilor: els.councilorUrl.value.trim(),
+        village: els.villageUrl.value.trim()
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, urls: state.urls }))
+      updateModeBadge()
+      els.configPanel.classList.add('hidden')
+      render()
+    })
+
+    function isProxyActive() {
+      return window.location.protocol.startsWith('http')
+    }
+
+    els.discoverBtn.addEventListener('click', async () => {
+      const entry = els.entryPageUrl.value.trim()
+      if (!entry.startsWith('http://') && !entry.startsWith('https://')) {
+        els.discoverStatus.textContent = '請輸入完整網址（含 http:// 或 https://）'
+        return
+      }
+      if (!isProxyActive()) {
+        els.discoverStatus.textContent = '偵測功能需透過本機代理啟動：請在終端機執行 python proxy.py 並開啟 http://127.0.0.1:8765'
+        return
+      }
+
+      els.discoverBtn.disabled = true
+      els.discoverStatus.textContent = '正在分析頁面與 JS 檔案中的 JSON 端點，請稍候...'
+      try {
+        const res = await fetch(`/api/discover?entry=${encodeURIComponent(entry)}`)
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || '探測失敗')
+
+        const { suggestions = {}, validUrls = [], scannedScripts = 0 } = data
+        if (suggestions.mayor) els.mayorUrl.value = suggestions.mayor
+        if (suggestions.councilor) els.councilorUrl.value = suggestions.councilor
+        if (suggestions.village) els.villageUrl.value = suggestions.village
+
+        if (validUrls.length === 0) {
+          els.discoverStatus.textContent = `已掃描 ${scannedScripts} 支 JS，暫未發現可直接讀取的 .json 端點（可能尚未開票或採動態 API）。`
+        } else {
+          els.discoverStatus.innerHTML = `已掃描 ${scannedScripts} 支 JS，找到 <strong>${validUrls.length}</strong> 個有效 JSON，已自動對應填入；也可點選以下網址測試：<br>` +
+            validUrls.map((u) => `<code style="display:inline-block;margin:3px 4px 0 0;padding:2px 6px;background:#0f172a;border-radius:4px;cursor:pointer;" data-found-url="${escapeHtml(u)}">${escapeHtml(u)}</code>`).join('')
+          els.discoverStatus.querySelectorAll('[data-found-url]').forEach((el) => {
+            el.addEventListener('click', () => {
+              const target = el.dataset.foundUrl
+              if (!els.mayorUrl.value) els.mayorUrl.value = target
+              else if (!els.councilorUrl.value) els.councilorUrl.value = target
+              else els.villageUrl.value = target
+            })
+          })
+        }
+      } catch (err) {
+        els.discoverStatus.textContent = `探測錯誤：${err.message}`
+      } finally {
+        els.discoverBtn.disabled = false
+      }
+    })
+
+    els.resetMockBtn.addEventListener('click', () => {
+      mockData = createInitialMockData()
+      render()
+    })
+
+    els.autoRefreshSelect.addEventListener('change', (e) => {
+      state.autoRefreshSec = Number(e.target.value)
+      state.countdown = state.autoRefreshSec
+      updateCountdownText()
+    })
+
+    function updateCountdownText() {
+      if (state.autoRefreshSec === 0) {
+        els.countdownText.textContent = '自動更新已關閉'
+      } else {
+        els.countdownText.textContent = `距離下次自動更新：${state.countdown} 秒`
+      }
+    }
+
+    setInterval(() => {
+      if (state.autoRefreshSec === 0) return
+      state.countdown -= 1
+      if (state.countdown <= 0) {
+        manualRefresh()
+      }
+      updateCountdownText()
+    }, 1000)
+
+    loadConfig()
+    updateCountdownText()
+    render()
+  </script>
+</body>
+</html>
