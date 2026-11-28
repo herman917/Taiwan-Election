@@ -1928,6 +1928,9 @@
         if (saved.mode === 'live' || saved.mode === 'mock') state.mode = saved.mode
         if (saved.urls) state.urls = { ...state.urls, ...saved.urls }
       } catch (_) { }
+      if (window.__STREAMLIT_MODE__ === 'live' || window.__STREAMLIT_MODE__ === 'mock') {
+        state.mode = window.__STREAMLIT_MODE__
+      }
       document.querySelector(`input[name="dataMode"][value="${state.mode}"]`).checked = true
       els.mayorUrl.value = state.urls.mayor || ''
       els.councilorUrl.value = state.urls.councilor || ''
@@ -2741,7 +2744,20 @@
     const autoCheckEl = document.getElementById('autoCheckStatus')
 
     async function autoCheckLiveSources() {
-      if (!isProxyActive() || window.__STREAMLIT_ENV__) return
+      if (window.__STREAMLIT_ENV__) {
+        if (autoCheckEl) {
+          autoCheckEl.textContent = state.mode === 'live'
+            ? '中選會 2026 即時模式（雲端代理）'
+            : '模擬模式（雲端未測通，5 分鐘後重試）'
+        }
+        return
+      }
+      if (!isProxyActive()) {
+        if (autoCheckEl) {
+          autoCheckEl.textContent = '目前為本機靜態開啟（file://），請執行 python proxy.py 以啟用自動連線'
+        }
+        return
+      }
       const params = new URLSearchParams({
         entry: els.entryPageUrl.value.trim(),
         mayor: state.urls.mayor || '',
