@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 台灣九合一選舉即時開票查詢</title>
+  <title>2026 台灣選舉即時開票查詢</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -641,17 +641,17 @@
   <div class="container">
     <header>
       <h1>
-        <span>2026 台灣九合一開票查詢</span>
-        <span id="modeBadge" class="badge badge-mock">模擬資料模式</span>
+        <span>2026 台灣開票查詢</span>
+        <span id="modeBadge" class="badge badge-mock">模擬模式</span>
       </h1>
       <div class="toolbar">
         <select id="autoRefreshSelect" title="自動更新頻率">
           <option value="0">自動更新：關閉</option>
-          <option value="10">每 10 秒更新</option>
-          <option value="30" selected>每 30 秒更新</option>
-          <option value="60">每 60 秒更新</option>
+          <option value="10">每 10 秒</option>
+          <option value="30" selected>每 30 秒</option>
+          <option value="60">每 60 秒</option>
         </select>
-        <button id="refreshBtn" class="primary">立即更新票數</button>
+        <button id="refreshBtn" class="primary">立即更新</button>
         <button id="toggleConfigBtn">資料源設定</button>
       </div>
     </header>
@@ -672,11 +672,11 @@
       </div>
       <div class="config-grid">
         <div class="field">
-          <label for="mayorUrl">直轄市長 / 縣市長 JSON 網址</label>
+          <label for="mayorUrl">縣市長 JSON 網址</label>
           <input id="mayorUrl" type="url" placeholder="https://.../mayor.json" />
         </div>
         <div class="field">
-          <label for="councilorUrl">直轄市議員 / 縣市議員 JSON 網址</label>
+          <label for="councilorUrl">縣市議員 JSON 網址</label>
           <input id="councilorUrl" type="url" placeholder="https://.../councilor.json" />
         </div>
         <div class="field">
@@ -712,12 +712,12 @@
     const CATEGORIES = [
       {
         id: 'mayor',
-        title: '直轄市長 / 縣市長',
+        title: '縣市長',
         desc: '涵蓋全台 6 直轄市及 16 縣市首長開票結果'
       },
       {
         id: 'councilor',
-        title: '直轄市議員 / 縣市議員',
+        title: '縣市議員',
         desc: '先選縣市，再選該縣市選舉區（如：高雄市第04選區-楠梓左營）'
       },
       {
@@ -727,7 +727,7 @@
       },
       {
         id: 'referendum',
-        title: '全國性公民投票',
+        title: '公投',
         desc: '第22案公投議題與同意／不同意得票數查詢'
       },
       {
@@ -1238,7 +1238,7 @@
         els.modeBadge.textContent = '中選會即時 JSON 模式'
         els.modeBadge.className = 'badge badge-live'
       } else {
-        els.modeBadge.textContent = '模擬資料模式'
+        els.modeBadge.textContent = '模擬模式'
         els.modeBadge.className = 'badge badge-mock'
       }
     }

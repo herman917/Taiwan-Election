@@ -5,7 +5,7 @@ import streamlit.components.v1 as components
 from proxy import discover_json_endpoints, fetch_url
 
 st.set_page_config(
-  page_title='2026 台灣九合一選舉即時開票查詢',
+  page_title='2026 台灣選舉即時開票查詢',
   layout='wide',
   initial_sidebar_state='collapsed'
 )
@@ -69,8 +69,8 @@ with st.sidebar:
   if st.session_state['discover_msg']:
     st.info(st.session_state['discover_msg'])
 
-  st.session_state['mayor_url'] = st.text_input('直轄市長 / 縣市長 JSON', value=st.session_state['mayor_url'])
-  st.session_state['councilor_url'] = st.text_input('直轄市議員 / 縣市議員 JSON', value=st.session_state['councilor_url'])
+  st.session_state['mayor_url'] = st.text_input('縣市長 JSON', value=st.session_state['mayor_url'])
+  st.session_state['councilor_url'] = st.text_input('縣市議員 JSON', value=st.session_state['councilor_url'])
   st.session_state['village_url'] = st.text_input('高雄市里長 JSON', value=st.session_state['village_url'])
 
   if st.button('🔄 立即重新抓取雲端票數', use_container_width=True):
