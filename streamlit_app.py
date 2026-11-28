@@ -91,11 +91,35 @@ if st.session_state['mode'] == 'live':
       except Exception as e:
         st.toast(f'{cat} 讀取失敗：{e}', icon='⚠️')
 
+@st.cache_resource
+def _online_sessions():
+  return {}
+
+
+def _get_online_count(ttl_sec: int = 120) -> int:
+  import time
+  sessions = _online_sessions()
+  now = time.time()
+  try:
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+    ctx = get_script_run_ctx()
+    sid = ctx.session_id if ctx else None
+  except Exception:
+    sid = None
+  if sid:
+    sessions[sid] = now
+  for k in [k for k, ts in list(sessions.items()) if now - ts > ttl_sec]:
+    sessions.pop(k, None)
+  return max(1, len(sessions))
+
+
+online_n = _get_online_count()
 html_content = (BASE_DIR / 'index.html').read_text(encoding='utf-8')
 inject_script = f"""
 <script>
   window.__STREAMLIT_MODE__ = {json.dumps(st.session_state['mode'])};
   window.__STREAMLIT_LIVE_DATA__ = {json.dumps(live_payload, ensure_ascii=False)};
+  window.__STREAMLIT_ONLINE_COUNT__ = {online_n};
 </script>
 """
 html_content = html_content.replace('<script>', f'{inject_script}\n  <script>', 1)

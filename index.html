@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -84,7 +85,9 @@
       gap: 8px;
     }
 
-    button, select, input {
+    button,
+    select,
+    input {
       font-family: inherit;
       font-size: 0.9rem;
       color: var(--text);
@@ -281,7 +284,8 @@
       min-width: 620px;
     }
 
-    th, td {
+    th,
+    td {
       padding: 12px 14px;
       text-align: left;
       border-bottom: 1px solid var(--border);
@@ -467,22 +471,38 @@
         border-bottom: none;
       }
 
-      td.col-rank { grid-area: rank; }
-      td.col-no { grid-area: no; }
-      td.col-name { grid-area: name; font-size: 1.02rem; }
-      td.col-party { grid-area: party; text-align: right; }
+      td.col-rank {
+        grid-area: rank;
+      }
+
+      td.col-no {
+        grid-area: no;
+      }
+
+      td.col-name {
+        grid-area: name;
+        font-size: 1.02rem;
+      }
+
+      td.col-party {
+        grid-area: party;
+        text-align: right;
+      }
+
       td.col-votes {
         grid-area: votes;
         text-align: left;
         font-size: 0.95rem;
         color: var(--text);
       }
+
       td.col-votes::before {
         content: '得票數：';
         font-weight: 400;
         font-size: 0.82rem;
         color: var(--text-muted);
       }
+
       td.col-rate {
         grid-area: rate;
         text-align: right;
@@ -637,6 +657,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <header>
@@ -665,7 +686,8 @@
       <div class="field" style="margin-top: 12px; padding: 12px; border: 1px dashed var(--border); border-radius: 8px;">
         <label for="entryPageUrl">自動嗅探中選會 JSON 路徑（需透過 <code>python proxy.py</code> 開啟本頁）</label>
         <div class="toolbar" style="margin-top: 6px;">
-          <input id="entryPageUrl" type="url" style="flex: 1; min-width: 240px;" placeholder="貼上中選會開票首頁網址，例如 https://vote2026.cec.gov.tw/" />
+          <input id="entryPageUrl" type="url" style="flex: 1; min-width: 240px;"
+            placeholder="貼上中選會開票首頁網址，例如 https://vote2026.cec.gov.tw/" />
           <button id="discoverBtn" class="primary" type="button">自動偵測 JSON 路徑</button>
         </div>
         <div id="discoverStatus" style="margin-top: 8px; font-size: 0.82rem; color: var(--text-muted);"></div>
@@ -707,8 +729,11 @@
       <span id="countdownText"></span>
     </div>
 
-    <footer style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--text-muted);">
-      <a href="https://herman917.github.io/herman-home/" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none;">https://herman917.github.io/herman-home/</a>
+    <footer
+      style="margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; font-size: 0.82rem; color: var(--text-muted);">
+      <div>👋 <a href="https://herman917.github.io/herman-home/" target="_blank" rel="noopener noreferrer"
+          style="color: var(--primary); text-decoration: none;">https://herman917.github.io/herman-home/</a></div>
+      <div style="margin-top: 4px;">在線人數: <span id="onlineCountVal">1028</span></div>
     </footer>
   </div>
 
@@ -1229,7 +1254,7 @@
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
         if (saved.mode === 'live' || saved.mode === 'mock') state.mode = saved.mode
         if (saved.urls) state.urls = { ...state.urls, ...saved.urls }
-      } catch (_) {}
+      } catch (_) { }
       document.querySelector(`input[name="dataMode"][value="${state.mode}"]`).checked = true
       els.mayorUrl.value = state.urls.mayor || ''
       els.councilorUrl.value = state.urls.councilor || ''
@@ -2014,6 +2039,12 @@
     loadConfig()
     updateCountdownText()
     render()
+    const onlineEl = document.getElementById('onlineCountVal')
+    if (onlineEl) {
+      const n = Number(window.__STREAMLIT_ONLINE_COUNT__ || 1)
+      onlineEl.textContent = String(1027 + n)
+    }
   </script>
 </body>
+
 </html>
