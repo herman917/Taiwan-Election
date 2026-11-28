@@ -1,8 +1,10 @@
 import json
+import time
+from datetime import datetime
 from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
-from proxy import discover_json_endpoints, fetch_url
+from proxy import auto_check_cec, discover_json_endpoints, fetch_url
 
 st.set_page_config(
   page_title='2026 台灣選舉即時開票查詢',
@@ -21,14 +23,49 @@ def init_state() -> None:
     'councilor_url': '',
     'village_url': '',
     'discover_msg': '',
-    'valid_urls': []
+    'valid_urls': [],
+    'last_auto_check_ts': 0.0,
+    'auto_check_status': '尚未檢測'
   }
   for k, v in defaults.items():
     if k not in st.session_state:
       st.session_state[k] = v
 
 
+def run_auto_check() -> None:
+  current_urls = {
+    'mayor': st.session_state['mayor_url'].strip(),
+    'councilor': st.session_state['councilor_url'].strip(),
+    'village': st.session_state['village_url'].strip()
+  }
+  result = auto_check_cec(
+    entry_url=st.session_state['entry_url'].strip(),
+    current_urls=current_urls
+  )
+  st.session_state['last_auto_check_ts'] = time.time()
+  now_str = datetime.now().strftime('%H:%M:%S')
+  if result.get('connected'):
+    sug = result.get('suggestions', {})
+    if result.get('entryUrl') and not st.session_state['entry_url'].strip():
+      st.session_state['entry_url'] = result['entryUrl']
+    if sug.get('mayor'):
+      st.session_state['mayor_url'] = sug['mayor']
+    if sug.get('councilor'):
+      st.session_state['councilor_url'] = sug['councilor']
+    if sug.get('village'):
+      st.session_state['village_url'] = sug['village']
+    st.session_state['valid_urls'] = result.get('validUrls', [])
+    st.session_state['mode'] = 'live'
+    st.session_state['auto_check_status'] = f'✅ {now_str} 已測通並自動切換至即時模式'
+  else:
+    st.session_state['auto_check_status'] = f'⏳ {now_str} 尚未測通（每 5 分鐘自動重試）'
+
+
 init_state()
+
+# 新開啟程式或距離上次檢測滿 5 分鐘（300 秒）時自動檢查中選會即時 JSON
+if time.time() - st.session_state['last_auto_check_ts'] >= 300:
+  run_auto_check()
 
 with st.sidebar:
   st.header('⚙️ 資料源設定（Streamlit 雲端代理）')
@@ -76,6 +113,12 @@ with st.sidebar:
   if st.button('🔄 立即重新抓取雲端票數', use_container_width=True):
     st.rerun()
 
+  st.divider()
+  st.caption(f"自動檢測（每 5 分鐘）：{st.session_state['auto_check_status']}")
+  if st.button('📡 立即檢測中選會連線', use_container_width=True):
+    run_auto_check()
+    st.rerun()
+
 live_payload = {}
 if st.session_state['mode'] == 'live':
   url_map = {
@@ -117,6 +160,7 @@ online_n = _get_online_count()
 html_content = (BASE_DIR / 'index.html').read_text(encoding='utf-8')
 inject_script = f"""
 <script>
+  window.__STREAMLIT_ENV__ = true;
   window.__STREAMLIT_MODE__ = {json.dumps(st.session_state['mode'])};
   window.__STREAMLIT_LIVE_DATA__ = {json.dumps(live_payload, ensure_ascii=False)};
   window.__STREAMLIT_ONLINE_COUNT__ = {online_n};

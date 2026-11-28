@@ -97,6 +97,73 @@ def discover_json_endpoints(entry_url: str) -> dict:
   }
 
 
+DEFAULT_CEC_ENTRIES = [
+  'https://vote2026.cec.gov.tw/',
+  'https://2026.cec.gov.tw/',
+  'https://www.cec.gov.tw/'
+]
+
+
+def _extract_cec_sublinks(entry_url: str) -> list[str]:
+  try:
+    _, _, html_bytes = fetch_url(entry_url, timeout=6)
+    html = html_bytes.decode('utf-8', errors='replace')
+    links = re.findall(r'''href=['"](https?://[^'"]*cec\.gov\.tw[^'"]*)['"]''', html, flags=re.IGNORECASE)
+    return [u for u in links if any(k in u.lower() for k in ('vote', '2026', 'result', 'election'))][:4]
+  except Exception:
+    return []
+
+
+def auto_check_cec(entry_url: str = '', current_urls: dict | None = None) -> dict:
+  current_urls = current_urls or {}
+  valid_configured = {}
+  for k in ('mayor', 'councilor', 'village'):
+    u = (current_urls.get(k) or '').strip()
+    if u.startswith(('http://', 'https://')) and is_valid_json_url(u):
+      valid_configured[k] = u
+
+  if valid_configured:
+    return {
+      'connected': True,
+      'source': 'configured',
+      'entryUrl': entry_url,
+      'validUrls': list(valid_configured.values()),
+      'suggestions': {
+        'mayor': valid_configured.get('mayor', ''),
+        'councilor': valid_configured.get('councilor', ''),
+        'village': valid_configured.get('village', '')
+      }
+    }
+
+  entries = [entry_url] if entry_url.startswith(('http://', 'https://')) else list(DEFAULT_CEC_ENTRIES)
+  if 'https://www.cec.gov.tw/' in entries:
+    for sub in _extract_cec_sublinks('https://www.cec.gov.tw/'):
+      if sub not in entries:
+        entries.insert(0, sub)
+
+  for candidate_entry in entries:
+    try:
+      res = discover_json_endpoints(candidate_entry)
+      if res.get('validUrls'):
+        return {
+          'connected': True,
+          'source': 'discovered',
+          'entryUrl': candidate_entry,
+          'validUrls': res['validUrls'],
+          'suggestions': res['suggestions']
+        }
+    except Exception:
+      continue
+
+  return {
+    'connected': False,
+    'source': 'none',
+    'entryUrl': entry_url,
+    'validUrls': [],
+    'suggestions': {'mayor': '', 'councilor': '', 'village': ''}
+  }
+
+
 class ElectionProxyHandler(BaseHTTPRequestHandler):
   def _send_json(self, status: int, payload: dict) -> None:
     data = json.dumps(payload, ensure_ascii=False).encode('utf-8')
@@ -156,6 +223,18 @@ class ElectionProxyHandler(BaseHTTPRequestHandler):
         self._send_json(200, result)
       except Exception as e:
         self._send_json(502, {'error': f'解析開票網頁失敗: {e}'})
+      return
+
+    if parsed.path == '/api/auto-check':
+      qs = urllib.parse.parse_qs(parsed.query)
+      entry = (qs.get('entry') or [''])[0].strip()
+      current_urls = {
+        'mayor': (qs.get('mayor') or [''])[0].strip(),
+        'councilor': (qs.get('councilor') or [''])[0].strip(),
+        'village': (qs.get('village') or [''])[0].strip()
+      }
+      result = auto_check_cec(entry_url=entry, current_urls=current_urls)
+      self._send_json(200, result)
       return
 
     self.send_error(404, 'Not Found')

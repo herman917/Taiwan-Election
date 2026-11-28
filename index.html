@@ -733,6 +733,7 @@
 
     <div class="status-line">
       <span id="lastUpdated">最後更新：尚未更新</span>
+      <span id="autoCheckStatus"></span>
       <span id="countdownText"></span>
     </div>
 
@@ -2711,6 +2712,67 @@
     loadConfig()
     updateCountdownText()
     render()
+
+    const autoCheckEl = document.getElementById('autoCheckStatus')
+
+    async function autoCheckLiveSources() {
+      if (!isProxyActive() || window.__STREAMLIT_ENV__) return
+      const params = new URLSearchParams({
+        entry: els.entryPageUrl.value.trim(),
+        mayor: state.urls.mayor || '',
+        councilor: state.urls.councilor || '',
+        village: state.urls.village || ''
+      })
+      if (autoCheckEl) {
+        autoCheckEl.textContent = '中選會自動偵測：檢查中...'
+      }
+      try {
+        const res = await fetch(`/api/auto-check?${params.toString()}`, { cache: 'no-store' })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const data = await res.json()
+        const nowStr = new Date().toLocaleTimeString('zh-TW')
+        if (data.connected) {
+          const sug = data.suggestions || {}
+          if (data.entryUrl && !els.entryPageUrl.value.trim()) {
+            els.entryPageUrl.value = data.entryUrl
+          }
+          if (sug.mayor) {
+            state.urls.mayor = sug.mayor
+            els.mayorUrl.value = sug.mayor
+          }
+          if (sug.councilor) {
+            state.urls.councilor = sug.councilor
+            els.councilorUrl.value = sug.councilor
+          }
+          if (sug.village) {
+            state.urls.village = sug.village
+            els.villageUrl.value = sug.village
+          }
+          const wasMock = state.mode !== 'live'
+          state.mode = 'live'
+          const liveRadio = document.querySelector('input[name="dataMode"][value="live"]')
+          if (liveRadio) liveRadio.checked = true
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, urls: state.urls }))
+          updateModeBadge()
+          if (autoCheckEl) {
+            autoCheckEl.textContent = `中選會即時 JSON 已測通（${nowStr}），已自動切換即時模式`
+          }
+          if (wasMock) {
+            render()
+          }
+        } else if (autoCheckEl) {
+          autoCheckEl.textContent = `中選會自動偵測：${nowStr} 尚未測通（每 5 分鐘重試）`
+        }
+      } catch (_) {
+        if (autoCheckEl) {
+          autoCheckEl.textContent = `中選會自動偵測：${new Date().toLocaleTimeString('zh-TW')} 檢測異常（5 分鐘後重試）`
+        }
+      }
+    }
+
+    autoCheckLiveSources()
+    setInterval(autoCheckLiveSources, 5 * 60 * 1000)
+
     const onlineEl = document.getElementById('onlineCountVal')
     if (onlineEl) {
       const n = Number(window.__STREAMLIT_ONLINE_COUNT__ || 1)
