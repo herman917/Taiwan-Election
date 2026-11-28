@@ -2186,13 +2186,43 @@
       })
     }
 
-    function renderSelectionGrid(title, keys, onSelect) {
-      const cardsHtml = keys.map((k) => `
-        <button class="select-card" data-key="${escapeHtml(k)}">
-          <div class="title">${escapeHtml(k)}</div>
-          ${SIX_MUNICIPALITIES.includes(k) ? '<div class="sub">直轄市</div>' : ''}
-        </button>
-      `).join('')
+    function getPartyTheme(party) {
+      const p = String(party || '').trim()
+      if (p.includes('中國國民黨') || p === '國民黨') {
+        return { border: '#3b82f6', bg: 'rgba(37, 99, 235, 0.16)', accent: '#2563eb' }
+      }
+      if (p.includes('民主進步黨') || p === '民進黨') {
+        return { border: '#22c55e', bg: 'rgba(22, 163, 74, 0.16)', accent: '#16a34a' }
+      }
+      if (p.includes('台灣民眾黨') || p === '民眾黨') {
+        return { border: '#22d3ee', bg: 'rgba(6, 182, 212, 0.16)', accent: '#06b6d4' }
+      }
+      if (p.includes('時代力量')) {
+        return { border: '#facc15', bg: 'rgba(234, 179, 8, 0.16)', accent: '#eab308' }
+      }
+      if (p.includes('台灣基進')) {
+        return { border: '#ef4444', bg: 'rgba(185, 28, 28, 0.16)', accent: '#b91c1c' }
+      }
+      return { border: '#64748b', bg: 'rgba(148, 163, 184, 0.14)', accent: '#94a3b8' }
+    }
+
+    function renderSelectionGrid(title, keys, onSelect, metaMap = {}) {
+      const cardsHtml = keys.map((k) => {
+        const meta = metaMap[k]
+        const theme = meta && meta.party ? getPartyTheme(meta.party) : null
+        const styleAttr = theme
+          ? `style="border-color: ${theme.border}; background: ${theme.bg}; box-shadow: inset 5px 0 0 ${theme.accent};"`
+          : ''
+        const subParts = []
+        if (SIX_MUNICIPALITIES.includes(k)) subParts.push('直轄市')
+        if (meta && meta.name) subParts.push(`領先：${meta.name}（${meta.party}）`)
+        return `
+          <button class="select-card" data-key="${escapeHtml(k)}" ${styleAttr}>
+            <div class="title">${escapeHtml(k)}</div>
+            ${subParts.length ? `<div class="sub">${escapeHtml(subParts.join(' · '))}</div>` : ''}
+          </button>
+        `
+      }).join('')
 
       els.appMain.innerHTML = `
         <div class="step-title">${escapeHtml(title)}</div>
@@ -2596,10 +2626,27 @@
 
         if (state.category === 'mayor') {
           if (!state.level1) {
-            renderSelectionGrid('第二層：請選擇縣市', sortCitiesSixTop(Object.keys(dataset)), (city) => {
+            let leaderMap = {}
+            const firstVal = Object.values(dataset)[0]
+            if (typeof firstVal === 'string' && isProxyActive() && !window.__STREAMLIT_ENV__) {
+              try {
+                const sumRes = await fetch('/api/cec2026/mayor-summary', { cache: 'no-store' })
+                if (sumRes.ok) leaderMap = await sumRes.json()
+              } catch (_) {}
+            } else {
+              Object.entries(dataset).forEach(([city, area]) => {
+                const cands = (area && area.candidates) || []
+                if (!cands.length) return
+                const top = [...cands].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0]
+                if (top && Number(top.votes || 0) > 0) {
+                  leaderMap[city] = { name: top.name, party: top.party, votes: top.votes }
+                }
+              })
+            }
+            renderSelectionGrid('第二層：請選擇縣市（依目前最高票政黨著色）', sortCitiesSixTop(Object.keys(dataset)), (city) => {
               state.level1 = city
               render()
-            })
+            }, leaderMap)
           } else {
             const areaData = await resolveAreaData(dataset[state.level1], 'mayor', state.level1)
             renderResultTable(`${state.level1}長`, areaData)

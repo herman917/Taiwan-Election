@@ -191,3 +191,22 @@ def check_any_live_source() -> dict:
     'udn': udn_ok,
     'cec': cec_ok
   }
+
+
+def get_mayor_leaders_summary() -> dict[str, dict]:
+  tvbs_map = _get_tvbs_mayor_map()
+  udn_map = _get_udn_mayor_map()
+  summary: dict[str, dict] = {}
+  all_cities = set(tvbs_map.keys()) | set(udn_map.keys())
+  for city in all_cities:
+    area = tvbs_map.get(city) if _has_votes(tvbs_map.get(city)) else udn_map.get(city)
+    if not _has_votes(area):
+      continue
+    top = max(area['candidates'], key=lambda c: int(c.get('votes') or 0))
+    if int(top.get('votes') or 0) > 0:
+      summary[city] = {
+        'name': top['name'],
+        'party': top['party'],
+        'votes': top['votes']
+      }
+  return summary

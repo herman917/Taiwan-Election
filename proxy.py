@@ -8,7 +8,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from cec2026 import check_cec_2026_live, fetch_cec_area, get_cec_tree
-from media_sources import check_any_live_source, fetch_best_area
+from media_sources import check_any_live_source, fetch_best_area, get_mayor_leaders_summary
 
 BASE_DIR = Path(__file__).resolve().parent
 HOST = '127.0.0.1'
@@ -268,6 +268,13 @@ class ElectionProxyHandler(BaseHTTPRequestHandler):
         self._send_json(200, get_cec_tree())
       except Exception as e:
         self._send_json(502, {'error': f'取得中選會選區目錄失敗: {e}'})
+      return
+
+    if parsed.path == '/api/cec2026/mayor-summary':
+      try:
+        self._send_json(200, get_mayor_leaders_summary())
+      except Exception as e:
+        self._send_json(502, {'error': f'取得縣市長領先政黨摘要失敗: {e}'})
       return
 
     if parsed.path == '/api/cec2026/area':
