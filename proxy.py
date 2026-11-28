@@ -8,6 +8,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from cec2026 import check_cec_2026_live, fetch_cec_area, get_cec_tree
+from media_sources import check_any_live_source, fetch_best_area
 
 BASE_DIR = Path(__file__).resolve().parent
 HOST = '127.0.0.1'
@@ -145,10 +146,12 @@ def auto_check_cec(entry_url: str = '', current_urls: dict | None = None) -> dic
       }
     }
 
-  if check_cec_2026_live():
+  live_status = check_any_live_source()
+  if live_status.get('connected') or check_cec_2026_live():
     return {
       'connected': True,
-      'source': 'cec2026',
+      'source': 'media_cec',
+      'sources': live_status,
       'entryUrl': 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html',
       'validUrls': ['/api/cec2026/tree'],
       'suggestions': {
@@ -273,9 +276,9 @@ class ElectionProxyHandler(BaseHTTPRequestHandler):
       k1 = (qs.get('k1') or [''])[0].strip()
       k2 = (qs.get('k2') or [''])[0].strip() or None
       try:
-        self._send_json(200, fetch_cec_area(category, k1, k2))
+        self._send_json(200, fetch_best_area(category, k1, k2))
       except Exception as e:
-        self._send_json(502, {'error': f'取得中選會即時票數失敗: {e}'})
+        self._send_json(502, {'error': f'取得即時票數失敗: {e}'})
       return
 
     self.send_error(404, 'Not Found')

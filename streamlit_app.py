@@ -5,7 +5,8 @@ from datetime import datetime
 from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
-from cec2026 import check_cec_2026_live, fetch_cec_area, get_cec_tree
+from cec2026 import check_cec_2026_live, get_cec_tree
+from media_sources import check_any_live_source, fetch_best_area
 from proxy import auto_check_cec, discover_json_endpoints, fetch_url
 
 st.set_page_config(
@@ -40,9 +41,11 @@ def run_auto_check() -> None:
   now_str = datetime.now().strftime('%H:%M:%S')
   st.session_state['last_auto_check_ts'] = time.time()
 
-  if check_cec_2026_live():
+  live_status = check_any_live_source()
+  if live_status.get('connected') or check_cec_2026_live():
+    active = [name for flag, name in ((live_status.get('tvbs'), 'TVBS'), (live_status.get('udn'), '聯合報'), (live_status.get('cec'), '中選會')) if flag]
     st.session_state['mode'] = 'live'
-    st.session_state['auto_check_status'] = f'✅ {now_str} 已測通中選會 2026 即時開票網站，已自動切換即時模式'
+    st.session_state['auto_check_status'] = f"✅ {now_str} 已測通（{' / '.join(active) or '中選會'}），自動切換即時模式"
     return
 
   current_urls = {
@@ -90,7 +93,7 @@ def load_cec_2026_bundle(councilor_city: str, village_district: str) -> dict:
   }
 
   with ThreadPoolExecutor(max_workers=12) as pool:
-    future_map = {pool.submit(fetch_cec_area, cat, k1, k2): (cat, k1, k2) for cat, k1, k2 in tasks}
+    future_map = {pool.submit(fetch_best_area, cat, k1, k2): (cat, k1, k2) for cat, k1, k2 in tasks}
     for fut in as_completed(future_map):
       cat, k1, k2 = future_map[fut]
       try:

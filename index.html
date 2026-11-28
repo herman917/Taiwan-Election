@@ -1970,7 +1970,8 @@
         party: String(c.party ?? c.partyName ?? '無黨籍'),
         votes: Number(c.votes ?? c.tks ?? 0)
       }))
-      return { seats, openedBoxes, totalBoxes, candidates }
+      const sourceLabel = raw.sourceLabel || ''
+      return { seats, openedBoxes, totalBoxes, candidates, sourceLabel }
     }
 
     function normalizeLiveDataset(json) {
@@ -2258,7 +2259,7 @@
     }
 
     function renderResultTable(areaTitle, areaData) {
-      const { seats = 1, openedBoxes = 0, totalBoxes = 0, candidates = [] } = areaData
+      const { seats = 1, openedBoxes = 0, totalBoxes = 0, candidates = [], sourceLabel = '' } = areaData
       const progressPct = totalBoxes > 0 ? ((openedBoxes / totalBoxes) * 100).toFixed(1) : '0.0'
       const totalVotes = candidates.reduce((sum, c) => sum + Number(c.votes || 0), 0)
 
@@ -2299,6 +2300,7 @@
             <div>
               <strong style="font-size: 1.15rem;">${escapeHtml(areaTitle)}</strong>
               <span style="color: var(--text-muted); font-size: 0.9rem; margin-left: 8px;">應選名額：${seats} 名</span>
+              ${sourceLabel ? `<span class="badge badge-live" style="margin-left: 8px;">${escapeHtml(sourceLabel)}</span>` : ''}
             </div>
             <div>
               開票進度：<strong>${openedBoxes.toLocaleString('en-US')} / ${totalBoxes.toLocaleString('en-US')}</strong> 投開票所（${progressPct}%）
