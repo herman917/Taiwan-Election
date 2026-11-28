@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import ssl
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,9 +20,17 @@ HEADERS = {
 
 def fetch_url(url: str, timeout: int = 8) -> tuple[int, str, bytes]:
   req = urllib.request.Request(url, headers=HEADERS)
-  with urllib.request.urlopen(req, timeout=timeout) as resp:
-    content_type = resp.headers.get('Content-Type', 'application/octet-stream')
-    return resp.status, content_type, resp.read()
+  try:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+      content_type = resp.headers.get('Content-Type', 'application/octet-stream')
+      return resp.status, content_type, resp.read()
+  except urllib.error.URLError as e:
+    if isinstance(e.reason, ssl.SSLCertVerificationError) or 'CERTIFICATE_VERIFY_FAILED' in str(e.reason):
+      ctx = ssl._create_unverified_context()
+      with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+        content_type = resp.headers.get('Content-Type', 'application/octet-stream')
+        return resp.status, content_type, resp.read()
+    raise
 
 
 def is_valid_json_url(url: str) -> bool:
@@ -98,8 +107,8 @@ def discover_json_endpoints(entry_url: str) -> dict:
 
 
 DEFAULT_CEC_ENTRIES = [
-  'https://vote2026.cec.gov.tw/',
-  'https://2026.cec.gov.tw/',
+  'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html',
+  'https://vote.cec.gov.tw/',
   'https://www.cec.gov.tw/'
 ]
 
