@@ -712,6 +712,10 @@
           <label for="villageUrl">高雄市里長 JSON 網址</label>
           <input id="villageUrl" type="url" placeholder="https://.../kaohsiung_village.json" />
         </div>
+        <div class="field">
+          <label for="referendumUrl">公投 JSON 網址</label>
+          <input id="referendumUrl" type="url" placeholder="https://udn.com/vote2026/api/referendum" />
+        </div>
       </div>
       <div class="toolbar" style="margin-top: 12px;">
         <button id="saveConfigBtn" class="primary">儲存並套用設定</button>
@@ -1874,12 +1878,14 @@
       urls: {
         mayor: '',
         councilor: '',
-        village: ''
+        village: '',
+        referendum: ''
       },
       liveCache: {
         mayor: null,
         councilor: null,
-        village: null
+        village: null,
+        referendum: null
       },
       category: null,
       level1: null,
@@ -1903,6 +1909,7 @@
       mayorUrl: document.getElementById('mayorUrl'),
       councilorUrl: document.getElementById('councilorUrl'),
       villageUrl: document.getElementById('villageUrl'),
+      referendumUrl: document.getElementById('referendumUrl'),
       saveConfigBtn: document.getElementById('saveConfigBtn'),
       resetMockBtn: document.getElementById('resetMockBtn'),
       errorBanner: document.getElementById('errorBanner'),
@@ -1935,6 +1942,7 @@
       els.mayorUrl.value = state.urls.mayor || ''
       els.councilorUrl.value = state.urls.councilor || ''
       els.villageUrl.value = state.urls.village || ''
+      els.referendumUrl.value = state.urls.referendum || ''
       updateModeBadge()
     }
 
@@ -1993,6 +2001,31 @@
       return out
     }
 
+    function normalizeReferendumDataset(json) {
+      const root = (json && json.data) || json
+      const items = Array.isArray(root) ? root : (root && typeof root === 'object' ? [root] : [])
+      return items.filter((r) => r && typeof r === 'object').map((r, idx) => {
+        const num = String(r.number || r.id || (21 + idx))
+        const rawTitle = String(r.title || '').trim()
+        const title = rawTitle.includes('第') ? rawTitle : `全國性公民投票第 ${num} 案${rawTitle ? `（${rawTitle}）` : ''}`
+        const agree = Number(r.agreeVotes ?? r.agree ?? 0)
+        const disagree = Number(r.disagreeVotes ?? r.disagree ?? 0)
+        const totalVotes = Number(r.totalVotes ?? (agree + disagree))
+        const electorCount = Number(r.electorCount ?? 0)
+        return {
+          id: String(r.id || `ref_${num}`),
+          title,
+          topic: String(r.topic || r.question || ''),
+          openedBoxes: Number(r.openedBoxes ?? totalVotes),
+          totalBoxes: Number(r.totalBoxes ?? (electorCount || totalVotes)),
+          agreeVotes: agree,
+          disagreeVotes: disagree,
+          threshold: Number(r.threshold || 0),
+          sourceLabel: r.sourceLabel || ''
+        }
+      })
+    }
+
     async function getDataset(category) {
       if (window.__STREAMLIT_MODE__) {
         state.mode = window.__STREAMLIT_MODE__
@@ -2005,13 +2038,24 @@
       }
 
       if (window.__STREAMLIT_LIVE_DATA__ && window.__STREAMLIT_LIVE_DATA__[category]) {
-        const normalized = normalizeLiveDataset(window.__STREAMLIT_LIVE_DATA__[category])
+        const normalized = category === 'referendum'
+          ? normalizeReferendumDataset(window.__STREAMLIT_LIVE_DATA__[category])
+          : normalizeLiveDataset(window.__STREAMLIT_LIVE_DATA__[category])
         state.liveCache[category] = normalized
         showError('')
         return normalized
       }
 
       const url = (state.urls[category] || '').trim()
+      if (category === 'referendum' && isProxyActive() && !window.__STREAMLIT_ENV__ && (!url || url.startsWith('/api/cec2026/'))) {
+        const refRes = await fetch('/api/cec2026/referendum', { cache: 'no-store' })
+        if (!refRes.ok) throw new Error(`無法取得公投即時資料（HTTP ${refRes.status}）`)
+        const refJson = await refRes.json()
+        const normalized = normalizeReferendumDataset(refJson)
+        state.liveCache.referendum = normalized
+        showError('')
+        return normalized
+      }
       if (isProxyActive() && !window.__STREAMLIT_ENV__ && (!url || url.startsWith('/api/cec2026/'))) {
         if (!state.cecTree) {
           const treeRes = await fetch('/api/cec2026/tree', { cache: 'no-store' })
@@ -2039,7 +2083,9 @@
         throw new Error(`無法取得資料（HTTP ${res.status}），請確認網址是否正確。`)
       }
       const json = await res.json()
-      const normalized = normalizeLiveDataset(json)
+      const normalized = category === 'referendum'
+        ? normalizeReferendumDataset(json)
+        : normalizeLiveDataset(json)
       state.liveCache[category] = normalized
       showError('')
       return normalized
@@ -2714,7 +2760,8 @@
       state.urls = {
         mayor: els.mayorUrl.value.trim(),
         councilor: els.councilorUrl.value.trim(),
-        village: els.villageUrl.value.trim()
+        village: els.villageUrl.value.trim(),
+        referendum: els.referendumUrl.value.trim()
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ mode: state.mode, urls: state.urls }))
       updateModeBadge()
@@ -2748,6 +2795,7 @@
         if (suggestions.mayor) els.mayorUrl.value = suggestions.mayor
         if (suggestions.councilor) els.councilorUrl.value = suggestions.councilor
         if (suggestions.village) els.villageUrl.value = suggestions.village
+        if (suggestions.referendum) els.referendumUrl.value = suggestions.referendum
 
         if (validUrls.length === 0) {
           els.discoverStatus.textContent = `已掃描 ${scannedScripts} 支 JS，暫未發現可直接讀取的 .json 端點（可能尚未開票或採動態 API）。`
@@ -2823,7 +2871,8 @@
         entry: els.entryPageUrl.value.trim(),
         mayor: state.urls.mayor || '',
         councilor: state.urls.councilor || '',
-        village: state.urls.village || ''
+        village: state.urls.village || '',
+        referendum: state.urls.referendum || ''
       })
       if (autoCheckEl) {
         autoCheckEl.textContent = '中選會自動偵測：檢查中...'
@@ -2849,6 +2898,10 @@
           if (sug.village) {
             state.urls.village = sug.village
             els.villageUrl.value = sug.village
+          }
+          if (sug.referendum) {
+            state.urls.referendum = sug.referendum
+            els.referendumUrl.value = sug.referendum
           }
           const wasMock = state.mode !== 'live'
           state.mode = 'live'

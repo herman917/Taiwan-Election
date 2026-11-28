@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 from cec2026 import check_cec_2026_live, get_cec_tree
-from media_sources import check_any_live_source, fetch_best_area
+from media_sources import check_any_live_source, fetch_best_area, fetch_referendum_live
 from proxy import auto_check_cec, discover_json_endpoints, fetch_url
 
 st.set_page_config(
@@ -25,6 +25,7 @@ def init_state() -> None:
     'mayor_url': '',
     'councilor_url': '',
     'village_url': '',
+    'referendum_url': '',
     'councilor_city': '高雄市',
     'village_district': '楠梓區',
     'discover_msg': '',
@@ -89,7 +90,8 @@ def load_cec_2026_bundle(councilor_city: str, village_district: str) -> dict:
   bundle: dict = {
     'mayor': {},
     'councilor': {councilor_city: {}},
-    'village': {village_district: {}}
+    'village': {village_district: {}},
+    'referendum': fetch_referendum_live()
   }
 
   with ThreadPoolExecutor(max_workers=12) as pool:
@@ -164,17 +166,21 @@ with st.sidebar:
           st.session_state['councilor_url'] = sug['councilor']
         if sug.get('village'):
           st.session_state['village_url'] = sug['village']
+        if sug.get('referendum'):
+          st.session_state['referendum_url'] = sug['referendum']
         st.session_state['discover_msg'] = f"找到 {len(result.get('validUrls', []))} 個有效 JSON。"
     st.session_state['mayor_url'] = st.text_input('縣市長 JSON', value=st.session_state['mayor_url'])
     st.session_state['councilor_url'] = st.text_input('縣市議員 JSON', value=st.session_state['councilor_url'])
     st.session_state['village_url'] = st.text_input('高雄市里長 JSON', value=st.session_state['village_url'])
+    st.session_state['referendum_url'] = st.text_input('公投 JSON', value=st.session_state['referendum_url'])
 
 live_payload = {}
 if st.session_state['mode'] == 'live':
   custom_map = {
     'mayor': st.session_state['mayor_url'].strip(),
     'councilor': st.session_state['councilor_url'].strip(),
-    'village': st.session_state['village_url'].strip()
+    'village': st.session_state['village_url'].strip(),
+    'referendum': st.session_state['referendum_url'].strip()
   }
   if any(v.startswith(('http://', 'https://')) for v in custom_map.values()):
     for cat, target in custom_map.items():

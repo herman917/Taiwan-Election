@@ -8,6 +8,7 @@ TVBS_COUNCILOR_URL = 'https://news.tvbs.com.tw/events/2026election/json/2026/cou
 UDN_MAYOR_FIRST_URL = 'https://udn.com/vote2026/api/votecounting_first'
 UDN_MAYOR_URL = 'https://udn.com/vote2026/api/votecounting'
 UDN_MEMBER_URL = 'https://udn.com/vote2026/api/votecounting_member'
+UDN_REFERENDUM_URL = 'https://udn.com/vote2026/api/referendum'
 
 _CACHE: dict[str, tuple[float, dict]] = {}
 CACHE_TTL_SEC = 15
@@ -210,3 +211,34 @@ def get_mayor_leaders_summary() -> dict[str, dict]:
         'votes': top['votes']
       }
   return summary
+
+
+def fetch_referendum_live() -> list[dict]:
+  raw = _cached_fetch_json('udn_referendum', UDN_REFERENDUM_URL)
+  if not raw:
+    return []
+  items = raw if isinstance(raw, list) else [raw]
+  out: list[dict] = []
+  for item in items:
+    if not isinstance(item, dict):
+      continue
+    num = str(item.get('number') or item.get('id') or '21')
+    title_text = str(item.get('title') or '').strip()
+    full_title = title_text if '第' in title_text else f'全國性公民投票第 {num} 案（{title_text}）'
+    agree = int(item.get('agree') or item.get('agreeVotes') or 0)
+    disagree = int(item.get('disagree') or item.get('disagreeVotes') or 0)
+    total_votes = int(item.get('totalVotes') or (agree + disagree))
+    elector_count = int(item.get('electorCount') or 0)
+    out.append({
+      'id': f'ref_{num}',
+      'title': full_title,
+      'topic': str(item.get('question') or item.get('topic') or ''),
+      'openedBoxes': int(item.get('openedBoxes') or total_votes),
+      'totalBoxes': int(item.get('totalBoxes') or elector_count or total_votes),
+      'agreeVotes': agree,
+      'disagreeVotes': disagree,
+      'threshold': int(item.get('threshold') or 0),
+      'turnoutRate': item.get('turnoutRate'),
+      'sourceLabel': '聯合報 UDN 快報'
+    })
+  return out

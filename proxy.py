@@ -8,7 +8,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from cec2026 import check_cec_2026_live, fetch_cec_area, get_cec_tree
-from media_sources import check_any_live_source, fetch_best_area, get_mayor_leaders_summary
+from media_sources import check_any_live_source, fetch_best_area, fetch_referendum_live, get_mayor_leaders_summary
 
 BASE_DIR = Path(__file__).resolve().parent
 HOST = '127.0.0.1'
@@ -47,7 +47,7 @@ def is_valid_json_url(url: str) -> bool:
 
 
 def classify_suggestions(urls: list[str]) -> dict[str, str]:
-  suggestions = {'mayor': '', 'councilor': '', 'village': ''}
+  suggestions = {'mayor': '', 'councilor': '', 'village': '', 'referendum': ''}
   for u in urls:
     low = u.lower()
     if not suggestions['mayor'] and any(k in low for k in ('mayor', 't1', 'c1', 'city')):
@@ -56,6 +56,8 @@ def classify_suggestions(urls: list[str]) -> dict[str, str]:
       suggestions['councilor'] = u
     elif not suggestions['village'] and any(k in low for k in ('village', 'chief', 't3', 'c3', 'kaohsiung')):
       suggestions['village'] = u
+    elif not suggestions['referendum'] and any(k in low for k in ('referendum', 'ref', '公投')):
+      suggestions['referendum'] = u
   return suggestions
 
 
@@ -157,7 +159,8 @@ def auto_check_cec(entry_url: str = '', current_urls: dict | None = None) -> dic
       'suggestions': {
         'mayor': '/api/cec2026/area?category=mayor',
         'councilor': '/api/cec2026/area?category=councilor',
-        'village': '/api/cec2026/area?category=village'
+        'village': '/api/cec2026/area?category=village',
+        'referendum': '/api/cec2026/referendum'
       }
     }
 
@@ -275,6 +278,13 @@ class ElectionProxyHandler(BaseHTTPRequestHandler):
         self._send_json(200, get_mayor_leaders_summary())
       except Exception as e:
         self._send_json(502, {'error': f'取得縣市長領先政黨摘要失敗: {e}'})
+      return
+
+    if parsed.path == '/api/cec2026/referendum':
+      try:
+        self._send_json(200, fetch_referendum_live())
+      except Exception as e:
+        self._send_json(502, {'error': f'取得公投即時資料失敗: {e}'})
       return
 
     if parsed.path == '/api/cec2026/area':
