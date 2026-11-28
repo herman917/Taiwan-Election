@@ -495,6 +495,117 @@
       }
     }
 
+    .stats-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stats-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-tab.active {
+      background: var(--primary-dark);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .stats-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stats-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stats-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stats-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .stats-party-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .stats-seats {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--success);
+      white-space: nowrap;
+    }
+
+    .stats-row-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .stats-votes-val {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-rate-val {
+      color: var(--primary);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .city-party-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .city-party-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+      font-size: 0.88rem;
+    }
+
+    .city-party-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
     .num {
       font-variant-numeric: tabular-nums;
       text-align: right;
@@ -618,6 +729,11 @@
         id: 'referendum',
         title: '全國性公民投票',
         desc: '第22案公投議題與同意／不同意得票數查詢'
+      },
+      {
+        id: 'partyStats',
+        title: '政黨統計',
+        desc: '各政黨當選人數與比率、全國得票及縣市長／市議員各縣市得票分布'
       }
     ]
 
@@ -1066,6 +1182,9 @@
       category: null,
       level1: null,
       level2: null,
+      partyTab: 'national',
+      partyScope: 'all',
+      partyFilter: '全部',
       autoRefreshSec: 30,
       countdown: 30
     }
@@ -1478,6 +1597,226 @@
       `
     }
 
+    function normalizePartyGroup(party) {
+      const p = String(party || '').trim()
+      if (!p || p.startsWith('無黨籍')) return '無黨籍'
+      if (p.includes('中國國民黨') || p === '國民黨') return '中國國民黨'
+      if (p.includes('民主進步黨') || p === '民進黨') return '民主進步黨'
+      if (p.includes('台灣民眾黨') || p === '民眾黨') return '台灣民眾黨'
+      if (p.includes('時代力量')) return '時代力量'
+      if (p.includes('台灣基進')) return '台灣基進'
+      return p
+    }
+
+    function aggregateAreas(areasList) {
+      const partyMap = {}
+      let totalVotes = 0
+      let totalSeats = 0
+
+      areasList.forEach(({ city, area }) => {
+        if (!area || !Array.isArray(area.candidates)) return
+        const seats = Number(area.seats || 1)
+        const sorted = [...area.candidates].sort((a, b) => (b.votes - a.votes) || (a.no - b.no))
+
+        sorted.forEach((c, idx) => {
+          const votes = Number(c.votes || 0)
+          const pName = normalizePartyGroup(c.party)
+          if (!partyMap[pName]) {
+            partyMap[pName] = { party: pName, votes: 0, seats: 0, byCity: {} }
+          }
+          partyMap[pName].votes += votes
+          totalVotes += votes
+
+          if (!partyMap[pName].byCity[city]) {
+            partyMap[pName].byCity[city] = { votes: 0, seats: 0 }
+          }
+          partyMap[pName].byCity[city].votes += votes
+
+          if (idx < seats && votes > 0) {
+            partyMap[pName].seats += 1
+            partyMap[pName].byCity[city].seats += 1
+            totalSeats += 1
+          }
+        })
+      })
+
+      const list = Object.values(partyMap).sort((a, b) => (b.seats - a.seats) || (b.votes - a.votes))
+      return { list, totalVotes, totalSeats }
+    }
+
+    function aggregateByCity(cityEntries) {
+      const result = {}
+      cityEntries.forEach(([city, areas]) => {
+        let cityTotal = 0
+        const parties = {}
+        areas.forEach((area) => {
+          if (!area || !Array.isArray(area.candidates)) return
+          const seats = Number(area.seats || 1)
+          const sorted = [...area.candidates].sort((a, b) => (b.votes - a.votes) || (a.no - b.no))
+          sorted.forEach((c, idx) => {
+            const votes = Number(c.votes || 0)
+            const pName = normalizePartyGroup(c.party)
+            if (!parties[pName]) parties[pName] = { party: pName, votes: 0, seats: 0 }
+            parties[pName].votes += votes
+            cityTotal += votes
+            if (idx < seats && votes > 0) parties[pName].seats += 1
+          })
+        })
+        result[city] = {
+          totalVotes: cityTotal,
+          parties: Object.values(parties).sort((a, b) => (b.votes - a.votes) || (b.seats - a.seats))
+        }
+      })
+      return result
+    }
+
+    function renderPartyStatsView(mayorData, councilorData) {
+      const mayorAreas = Object.entries(mayorData || {}).map(([city, area]) => ({ city, area }))
+      const councilorAreas = []
+      Object.entries(councilorData || {}).forEach(([city, distObj]) => {
+        Object.values(distObj || {}).forEach((area) => {
+          councilorAreas.push({ city, area })
+        })
+      })
+
+      const tabsHtml = `
+        <div class="stats-tabs">
+          <button class="stats-tab ${state.partyTab === 'national' ? 'active' : ''}" data-ptab="national">全國總覽（當選與得票）</button>
+          <button class="stats-tab ${state.partyTab === 'mayorCity' ? 'active' : ''}" data-ptab="mayorCity">縣市長各縣市</button>
+          <button class="stats-tab ${state.partyTab === 'councilorCity' ? 'active' : ''}" data-ptab="councilorCity">市議員各縣市</button>
+        </div>
+      `
+
+      let bodyHtml = ''
+
+      if (state.partyTab === 'national') {
+        const targetAreas = state.partyScope === 'mayor'
+          ? mayorAreas
+          : state.partyScope === 'councilor'
+            ? councilorAreas
+            : [...mayorAreas, ...councilorAreas]
+
+        const { list, totalVotes, totalSeats } = aggregateAreas(targetAreas)
+
+        const scopeSelect = `
+          <div class="stats-controls">
+            <div style="font-size: 0.9rem; color: var(--text-muted);">
+              合計當選：<strong style="color: var(--text);">${totalSeats}</strong> 席 ｜ 總票數：<strong style="color: var(--text);">${totalVotes.toLocaleString('en-US')}</strong> 票
+            </div>
+            <select id="partyScopeSelect">
+              <option value="all" ${state.partyScope === 'all' ? 'selected' : ''}>範圍：全部（縣市長＋市議員）</option>
+              <option value="mayor" ${state.partyScope === 'mayor' ? 'selected' : ''}>範圍：僅縣市長</option>
+              <option value="councilor" ${state.partyScope === 'councilor' ? 'selected' : ''}>範圍：僅市議員</option>
+            </select>
+          </div>
+        `
+
+        const cardsHtml = list.map((p) => {
+          const seatRate = totalSeats > 0 ? ((p.seats / totalSeats) * 100).toFixed(2) : '0.00'
+          const voteRate = totalVotes > 0 ? ((p.votes / totalVotes) * 100).toFixed(2) : '0.00'
+          return `
+            <div class="stats-card">
+              <div class="stats-row-top">
+                <div class="stats-party-left">
+                  ${renderPartyEmblem(p.party)}
+                  <span>${escapeHtml(p.party)}</span>
+                </div>
+                <div class="stats-seats">當選 ${p.seats} 席（${seatRate}%）</div>
+              </div>
+              <div class="stats-row-bottom">
+                <span>全國得票：<span class="stats-votes-val">${p.votes.toLocaleString('en-US')}</span> 票</span>
+                <span>得票率：<span class="stats-rate-val">${voteRate}%</span></span>
+              </div>
+            </div>
+          `
+        }).join('')
+
+        bodyHtml = scopeSelect + `<div class="stats-list">${cardsHtml || '<div class="stats-card">尚無統計資料</div>'}</div>`
+      } else {
+        const isMayor = state.partyTab === 'mayorCity'
+        const cityEntries = isMayor
+          ? Object.entries(mayorData || {}).map(([city, area]) => [city, [area]])
+          : Object.entries(councilorData || {}).map(([city, distObj]) => [city, Object.values(distObj || {})])
+
+        const cityStats = aggregateByCity(cityEntries)
+        const allPartyNames = new Set()
+        Object.values(cityStats).forEach((c) => c.parties.forEach((p) => allPartyNames.add(p.party)))
+
+        const filterOptions = ['全部', ...Array.from(allPartyNames)]
+        const filterSelect = `
+          <div class="stats-controls">
+            <div style="font-size: 0.92rem; font-weight: 600;">
+              ${isMayor ? '縣市長' : '市議員'} — 各縣市政黨得票數與得票率
+            </div>
+            <select id="partyFilterSelect">
+              ${filterOptions.map((name) => `<option value="${escapeHtml(name)}" ${state.partyFilter === name ? 'selected' : ''}>政黨：${escapeHtml(name)}</option>`).join('')}
+            </select>
+          </div>
+        `
+
+        const cityCardsHtml = Object.entries(cityStats).map(([city, info]) => {
+          const shownParties = state.partyFilter === '全部'
+            ? info.parties
+            : info.parties.filter((p) => p.party === state.partyFilter)
+
+          if (shownParties.length === 0) return ''
+
+          const itemsHtml = shownParties.map((p) => {
+            const rate = info.totalVotes > 0 ? ((p.votes / info.totalVotes) * 100).toFixed(2) : '0.00'
+            return `
+              <div class="city-party-item">
+                <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                  ${renderPartyEmblem(p.party)}
+                  <span style="font-weight:600;">${escapeHtml(p.party)}</span>
+                </div>
+                <div style="text-align:right;white-space:nowrap;">
+                  <span class="stats-votes-val">${p.votes.toLocaleString('en-US')}</span> 票
+                  <span class="stats-rate-val" style="margin-left:6px;">${rate}%</span>
+                </div>
+              </div>
+            `
+          }).join('')
+
+          return `
+            <div class="stats-card">
+              <div class="stats-row-top" style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);">
+                <strong>${escapeHtml(city)}</strong>
+                <span style="font-size:0.8rem;color:var(--text-muted);">總票數 ${info.totalVotes.toLocaleString('en-US')}</span>
+              </div>
+              ${itemsHtml}
+            </div>
+          `
+        }).join('')
+
+        bodyHtml = filterSelect + `<div class="city-party-grid">${cityCardsHtml || '<div class="stats-card">此篩選條件下無得票資料</div>'}</div>`
+      }
+
+      els.appMain.innerHTML = tabsHtml + bodyHtml
+
+      els.appMain.querySelectorAll('[data-ptab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.partyTab = btn.dataset.ptab
+          render()
+        })
+      })
+
+      const scopeEl = document.getElementById('partyScopeSelect')
+      if (scopeEl) {
+        scopeEl.addEventListener('change', (e) => {
+          state.partyScope = e.target.value
+          render()
+        })
+      }
+
+      const filterEl = document.getElementById('partyFilterSelect')
+      if (filterEl) {
+        filterEl.addEventListener('change', (e) => {
+          state.partyFilter = e.target.value
+          render()
+        })
+      }
+    }
+
     async function render() {
       renderBreadcrumbs()
       if (!state.category) {
@@ -1487,6 +1826,16 @@
       }
 
       try {
+        if (state.category === 'partyStats') {
+          const [mayorData, councilorData] = await Promise.all([
+            getDataset('mayor'),
+            getDataset('councilor')
+          ])
+          renderPartyStatsView(mayorData, councilorData)
+          els.lastUpdated.textContent = `最後更新：${new Date().toLocaleTimeString('zh-TW')}`
+          return
+        }
+
         const dataset = await getDataset(state.category)
 
         if (state.category === 'mayor') {
